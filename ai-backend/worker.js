@@ -60,24 +60,62 @@ function guardPrices(text) {
 }
 const MAX_MESSAGES = 10;
 const MAX_CHARS = 500;
+const MAX_BODY_BYTES = 8192;
+const UPSTREAM_TIMEOUT_MS = 12_000;
 const RATE_LIMIT = 10; // requests per minute per IP (best-effort, per isolate)
 const hits = new Map();
 
+const ALLOWED_ORIGINS = new Set([
+  "https://taste-of-tibet.pages.dev",
+  "http://localhost:8091",
+  "http://127.0.0.1:8091",
+]);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    const u = new URL(origin);
+    return u.protocol === "https:" && u.hostname.endsWith(".taste-of-tibet.pages.dev");
+  } catch {
+    return false;
+  }
+}
+
 function corsHeaders(request) {
-  const origin = request.headers.get("Origin") || "*";
-  return {
-    "Access-Control-Allow-Origin": origin,
+  const origin = request.headers.get("Origin") || "";
+  const headers = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin",
   };
+  if (isAllowedOrigin(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
 }
 
 function jsonResponse(request, body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders(request), "Content-Type": "application/json" },
+    headers: {
+      ...corsHeaders(request),
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+    },
   });
+}
+
+async function fetchWithTimeout(url, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function rateLimited(request) {
@@ -103,7 +141,7 @@ async function runCloudflareAI(env, chatMessages) {
 
 async function runNvidiaNIM(env, chatMessages) {
   if (!env.NVIDIA_API_KEY) throw new Error("NVIDIA_API_KEY secret not configured");
-  const res = await fetch(NVIDIA_URL, {
+  const res = await fetchWithTimeout(NVIDIA_URL, {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${env.NVIDIA_API_KEY}`,
@@ -131,7 +169,7 @@ async function runGemini(env, userMessages) {
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }],
   }));
-  const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
+  const res = await fetchWithTimeout(`${GEMINI_URL}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -159,6 +197,10 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(request) });
     }
+    const reqOrigin = request.headers.get("Origin");
+    if (reqOrigin && !isAllowedOrigin(reqOrigin)) {
+      return jsonResponse(request, { error: "Origin not allowed" }, 403);
+    }
     if (request.method === "GET") {
       return jsonResponse(request, { ok: true, service: "taste-of-tibet-ai" });
     }
@@ -175,9 +217,24 @@ export default {
       return jsonResponse(request, { error: "Too many messages — please wait a minute." }, 429);
     }
 
+    const contentLen = Number(request.headers.get("content-length") || "0");
+    if (contentLen > MAX_BODY_BYTES) {
+      return jsonResponse(request, { error: "Message too large" }, 413);
+    }
+
+    let rawText;
+    try {
+      rawText = await request.text();
+    } catch {
+      return jsonResponse(request, { error: "Invalid request body" }, 400);
+    }
+    if (rawText.length > MAX_BODY_BYTES) {
+      return jsonResponse(request, { error: "Message too large" }, 413);
+    }
+
     let body;
     try {
-      body = await request.json();
+      body = JSON.parse(rawText);
     } catch {
       return jsonResponse(request, { error: "Invalid JSON" }, 400);
     }
@@ -186,7 +243,11 @@ export default {
     const messages = raw
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-MAX_MESSAGES)
-      .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
+      .map((m) => ({
+        role: m.role,
+        content: m.content.replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, MAX_CHARS),
+      }))
+      .filter((m) => m.content.length > 0);
 
     if (!messages.some((m) => m.role === "user")) {
       return jsonResponse(request, { error: "No user message" }, 400);

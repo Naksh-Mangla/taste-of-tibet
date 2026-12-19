@@ -1,0 +1,8 @@
+.wrangler/
+ai-backend/.wrangler/
+.openchrome/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

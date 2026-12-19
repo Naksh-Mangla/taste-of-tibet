@@ -11,6 +11,17 @@
 (() => {
   "use strict";
 
+  // Activate Google Fonts stylesheet non-blockingly (replaces inline onload for strict CSP)
+  const gfLink = document.getElementById("googleFontsLink");
+  if (gfLink) {
+    if (gfLink.sheet) {
+      gfLink.media = "all";
+    } else {
+      gfLink.addEventListener("load", () => { gfLink.media = "all"; }, { once: true });
+      setTimeout(() => { gfLink.media = "all"; }, 50);
+    }
+  }
+
   const PRODUCTS = [
     {
       id: "veg-momos",
@@ -647,7 +658,7 @@
   }
 
   async function sendChatMessage(rawText) {
-    const text = (rawText || "").trim();
+    const text = (rawText || "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 240);
     if (!text || chatBusy) return;
 
     chatBusy = true;
