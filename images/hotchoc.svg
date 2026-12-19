@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-label="Steaming ceramic mug of rich hot chocolate on a wooden table">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6ebd6"/>
+      <stop offset="68%" stop-color="#ead7b8"/>
+      <stop offset="100%" stop-color="#c9a579"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b98958"/>
+      <stop offset="100%" stop-color="#7d522f"/>
+    </linearGradient>
+    <linearGradient id="mugBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6b1818"/>
+      <stop offset="35%" stop-color="#9e2a2a"/>
+      <stop offset="78%" stop-color="#842020"/>
+      <stop offset="100%" stop-color="#4f1010"/>
+    </linearGradient>
+    <radialGradient id="cocoa" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#6e3e22"/>
+      <stop offset="70%" stop-color="#492410"/>
+      <stop offset="100%" stop-color="#2e1508"/>
+    </radialGradient>
+    <radialGradient id="sunGlow" cx="22%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#fff8e3" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#fff8e3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#ead6b9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warm sunlit wall & glow -->
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <rect width="600" height="450" fill="url(#sunGlow)"/>
+
+  <!-- Subtle maroon woven napkin on back-right -->
+  <polygon points="335,282 590,296 590,450 280,450" fill="#7c2020" opacity="0.22"/>
+
+  <!-- Wooden table -->
+  <rect y="305" width="600" height="145" fill="url(#table)"/>
+  <line x1="0" y1="305" x2="600" y2="305" stroke="#5d3a1e" stroke-width="2" opacity="0.45"/>
+  <path d="M0,348 Q160,342 320,350 T600,346" fill="none" stroke="#5d3a1e" stroke-width="1.5" opacity="0.2"/>
+  <path d="M0,398 Q220,404 420,395 T600,400" fill="none" stroke="#4d2e16" stroke-width="1.5" opacity="0.22"/>
+
+  <!-- Cream & gold napkin coaster under mug -->
+  <polygon points="165,365 445,358 485,412 135,420" fill="#fbf3e2" stroke="#c9921a" stroke-width="2"/>
+  <polygon points="175,372 438,366 470,406 149,412" fill="none" stroke="#8c2323" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.65"/>
+
+  <!-- Soft shadow under mug -->
+  <ellipse cx="295" cy="378" rx="108" ry="22" fill="#3a2010" opacity="0.32"/>
+
+  <!-- Steam wisps -->
+  <path d="M250,148 C236,120 264,98 250,68" fill="none" stroke="#fff8e8" stroke-width="7" stroke-linecap="round" opacity="0.72"/>
+  <path d="M298,136 C316,104 282,82 302,48" fill="none" stroke="#fff8e8" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
+  <path d="M342,150 C328,122 356,100 342,72" fill="none" stroke="#fff8e8" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Mug handle -->
+  <path d="M380,224 C446,220 452,318 378,324" fill="none" stroke="#6a1616" stroke-width="26" stroke-linecap="round"/>
+  <path d="M382,224 C440,221 446,314 380,320" fill="none" stroke="#9e2a2a" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Mug body -->
+  <path d="M204,196 L386,196 L376,348 C372,374 340,384 295,384 C250,384 218,374 214,348 Z" fill="url(#mugBody)"/>
+
+  <!-- Gold Tibetan decorative band -->
+  <path d="M210,292 Q295,308 380,292" fill="none" stroke="#f0c869" stroke-width="5"/>
+  <path d="M211,304 Q295,320 379,304" fill="none" stroke="#f0c869" stroke-width="2" opacity="0.8"/>
+
+  <!-- Inner rim & cocoa -->
+  <ellipse cx="295" cy="196" rx="91" ry="26" fill="#f7edda"/>
+  <ellipse cx="295" cy="198" rx="81" ry="21" fill="url(#cocoa)"/>
+
+  <!-- Creamy foam swirls -->
+  <ellipse cx="295" cy="191" rx="68" ry="17" fill="url(#foam)"/>
+  <ellipse cx="268" cy="182" rx="30" ry="15" fill="#fffaf0"/>
+  <ellipse cx="316" cy="180" rx="32" ry="16" fill="#fff6e6"/>
+  <ellipse cx="294" cy="172" rx="28" ry="14" fill="#ffffff"/>
+  <path d="M276,170 C286,158 308,158 312,172" fill="none" stroke="#e3c9a6" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Cinnamon stick tucked into foam -->
+  <g transform="rotate(24 340 165)">
+    <rect x="330" y="128" width="16" height="62" rx="6" fill="#8b4f26" stroke="#5b3012" stroke-width="1.5"/>
+    <line x1="336" y1="134" x2="336" y2="184" stroke="#b97848" stroke-width="2" opacity="0.6"/>
+  </g>
+
+  <!-- Cocoa dusting speckles -->
+  <g fill="#5b2d14" opacity="0.65">
+    <circle cx="272" cy="176" r="2.2"/>
+    <circle cx="286" cy="166" r="1.8"/>
+    <circle cx="301" cy="169" r="2.4"/>
+    <circle cx="316" cy="178" r="2"/>
+    <circle cx="290" cy="181" r="1.7"/>
+    <circle cx="307" cy="184" r="1.6"/>
+    <circle cx="260" cy="185" r="1.5"/>
+  </g>
+
+  <!-- Subtle mug highlight -->
+  <path d="M226,222 L231,346" stroke="#fff2e2" stroke-width="8" stroke-linecap="round" opacity="0.16"/>
+
+  <!-- Decorative star anise / chocolate squares beside mug -->
+  <g transform="translate(106,356) rotate(-12)">
+    <rect width="48" height="32" rx="5" fill="#4f2814" stroke="#2f1509" stroke-width="1.5"/>
+    <line x1="24" y1="2" x2="24" y2="30" stroke="#754124" stroke-width="1.5"/>
+    <line x1="2" y1="16" x2="46" y2="16" stroke="#754124" stroke-width="1.5"/>
+  </g>
+</svg>

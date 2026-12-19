@@ -1,0 +1,618 @@
+/* ==========================================================================
+   Taste of Tibet — Pro Scrollytelling Engine (Zero-Dep, 60fps rAF)
+   1. Scrubbed progress line
+   2. 3-layer Himalayan mountain parallax
+   3. Word-by-word scroll-scrubbed story statement
+   4. Scroll scale-and-settle product stream beside pinned title
+   5. Sticky stacked challenge posters with depth scaling
+   6. 5-second top random Tibet Fact banner (105 facts)
+   ========================================================================== */
+
+(() => {
+  "use strict";
+
+  const PRODUCTS = [
+    {
+      id: "veg-momos",
+      name: "Steamed Veg Momos",
+      category: "food",
+      price: 80,
+      serving: "6 pcs",
+      image: "images/momos.webp",
+      alt: "Steamed vegetable momos in a small round bamboo basket with red chili chutney",
+      badges: [{ label: "Veg", cls: "badge-veg" }, { label: "Mild Spicy", cls: "badge-spicy" }],
+      description: "Soft hand-pleated dumplings stuffed with cabbage, carrot, garlic, and ginger, served with roasted tomato-chili dip.",
+      details: "Wheat flour wrapper, fresh veggies, ginger, sesame oil.",
+      stallNote: "Steamed fresh • Stall #4"
+    },
+    {
+      id: "hot-chocolate",
+      name: "Rich Hot Chocolate",
+      category: "drinks",
+      price: 70,
+      serving: "1 cup",
+      image: "images/hotchoc.svg",
+      alt: "Warm ceramic mug of rich hot chocolate topped with creamy foam and cinnamon",
+      badges: [{ label: "Drink", cls: "badge-drink" }, { label: "Veg", cls: "badge-veg" }],
+      description: "Thick, velvety melted cocoa blended with warm milk and topped with soft foam and a light dash of cinnamon.",
+      details: "Cocoa powder, dark chocolate, milk, pinch of cinnamon.",
+      stallNote: "Served piping hot"
+    },
+    {
+      id: "chicken-kothey",
+      name: "Crispy Chicken Kothey",
+      category: "food",
+      price: 110,
+      serving: "6 pcs",
+      image: "images/kothey.webp",
+      alt: "Golden pan-fried Tibetan Kothey momos topped with chopped spring onions",
+      badges: [{ label: "Non-Veg", cls: "badge-meat" }, { label: "Spicy Dip", cls: "badge-spicy" }],
+      description: "Half-steamed, half-pan-fried momos with a crisp golden bottom and juicy herb-spiced filling.",
+      details: "Minced chicken, coriander, scallion, ginger, and toasted cumin.",
+      stallNote: "Crisped to order"
+    },
+    {
+      id: "shapaley",
+      name: "Shapaley Meat Pies",
+      category: "food",
+      price: 100,
+      serving: "2 pcs",
+      image: "images/shapaley.webp",
+      alt: "Two golden fried half-moon Tibetan Shapaley pies on parchment paper",
+      badges: [{ label: "Non-Veg", cls: "badge-meat" }],
+      description: "Flaky half-moon fried pastry pockets packed with peppery spiced filling and spring onions.",
+      details: "Crisp pastry crust, minced filling, black pepper, mild garlic.",
+      stallNote: "Golden & crispy"
+    },
+    {
+      id: "thukpa",
+      name: "Warm Thukpa Noodle Soup",
+      category: "food",
+      price: 90,
+      serving: "1 bowl",
+      image: "images/thukpa.webp",
+      alt: "Steaming bowl of Tibetan Thukpa noodle soup with greens, carrot, and radish",
+      badges: [{ label: "Veg", cls: "badge-veg" }],
+      description: "Comforting Himalayan noodle broth with wheat noodles, crunchy radish, bok choy, and gentle spices.",
+      details: "Light vegetable broth, wheat noodles, greens, carrot.",
+      stallNote: "Hot noodle bowl"
+    },
+    {
+      id: "tingmo",
+      name: "Sweet Tingmo & Honey",
+      category: "food",
+      price: 60,
+      serving: "2 rolls",
+      image: "images/tingmo.webp",
+      alt: "Two swirled steamed Tibetan Tingmo bread rolls drizzled with butter and honey",
+      badges: [{ label: "Veg", cls: "badge-veg" }],
+      description: "Cloud-soft swirled steamed bread brushed with melted butter and mountain wildflower honey.",
+      details: "Soft wheat dough, butter glaze, sweet honey drizzle.",
+      stallNote: "Warm & fluffy"
+    },
+    {
+      id: "po-cha",
+      name: "Po Cha (Butter Tea)",
+      category: "drinks",
+      price: 50,
+      serving: "1 cup",
+      image: "images/pocha.webp",
+      alt: "Traditional Tibetan butter tea in a painted porcelain cup with soft steam",
+      badges: [{ label: "Drink", cls: "badge-drink" }],
+      description: "Traditional warm, gently salty black tea whisked smooth with butter and milk — cozy mountain hospitality.",
+      details: "Black tea, pinch of salt, unsalted butter, milk.",
+      stallNote: "Classic Tibetan cup"
+    },
+    {
+      id: "ginger-tea",
+      name: "Himalayan Ginger-Lemon Tea",
+      category: "drinks",
+      price: 40,
+      serving: "1 cup",
+      image: "images/gingertea.webp",
+      alt: "Clear glass of bright golden ginger-lemon tea with fresh lemon slice",
+      badges: [{ label: "Drink", cls: "badge-drink" }, { label: "Veg", cls: "badge-veg" }],
+      description: "Zesty honey-sweetened herbal infusion with freshly crushed ginger root and bright lemon.",
+      details: "Hot water, crushed ginger, fresh lemon juice, honey.",
+      stallNote: "Refreshing & warm"
+    },
+    {
+      id: "prayer-flags",
+      name: "Mini Lungta Prayer Flags",
+      category: "crafts",
+      price: 120,
+      serving: "5-flag strand",
+      image: "images/flags.webp",
+      alt: "Mini strand of five colorful blue, white, red, green, and yellow cotton prayer flags",
+      badges: [{ label: "Craft", cls: "badge-craft" }],
+      description: "Five colorful cotton flags printed with traditional geometric borders to hang by a window or desk.",
+      details: "Soft cotton squares on braided twine, approx. 60 cm long.",
+      stallNote: "Take-home souvenir"
+    },
+    {
+      id: "turquoise-bracelet",
+      name: "Beaded Turquoise Bracelet",
+      category: "crafts",
+      price: 150,
+      serving: "1 piece",
+      image: "images/bracelet.webp",
+      alt: "Braided red cord bracelet strung with turquoise-colored beads and tiny brass accents",
+      badges: [{ label: "Craft", cls: "badge-craft" }],
+      description: "Adjustable braided red-cord bracelet finished with smooth turquoise-style beads and antique brass spacers.",
+      details: "Hand-knotted cotton cord, turquoise-style beads, brass accents.",
+      stallNote: "Adjustable fit"
+    }
+  ];
+
+  // DOM refs
+  const productGrid = document.getElementById("productGrid");
+  const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
+  const menuCountNote = document.getElementById("menuCountNote");
+
+  const sheetBackdrop = document.getElementById("sheetBackdrop");
+  const productSheet = document.getElementById("productSheet");
+  const productSheetBody = document.getElementById("productSheetBody");
+  const closeProductSheetBtn = document.getElementById("closeProductSheet");
+
+  const storyProgressFill = document.getElementById("storyProgressFill");
+  const scrollRingBtn = document.getElementById("scrollRingBtn");
+  const scrollRingFg = document.getElementById("scrollRingFg");
+  const scrollRingLabel = document.getElementById("scrollRingLabel");
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 22; // matches r="22" in SVG
+  const heroInner = document.querySelector(".hero-inner");
+  const brandKnot = document.querySelector(".brand-mark");
+  const mountainFar = document.querySelector(".mountain-far");
+  const mountainMid = document.querySelector(".mountain-mid");
+  const mountainNear = document.querySelector(".mountain-near");
+  const scrubSection = document.getElementById("story-beat");
+  const scrubWords = Array.from(document.querySelectorAll("#scrubStatement .sw"));
+  const scrubTrackFill = document.getElementById("scrubTrackFill");
+  const storyBeatKnot = document.getElementById("storyBeatKnot");
+  const gamesScrubSection = document.getElementById("games-beat");
+  const gamesScrubWords = Array.from(document.querySelectorAll("#gamesScrubStatement .sw"));
+  const gamesScrubTrackFill = document.getElementById("gamesScrubTrackFill");
+  const gamesBeatKnot = document.getElementById("gamesBeatKnot");
+  const menuTrackFill = document.getElementById("menuTrackFill");
+  const menuDeckStatus = document.getElementById("menuDeckStatus");
+  const epilogueKnot = document.querySelector(".epilogue-knot");
+  const epilogueSection = document.querySelector(".epilogue");
+  const epilogueWords = Array.from(document.querySelectorAll("#epilogue-title .ew"));
+  const epilogueTrackFill = document.getElementById("epilogueTrackFill");
+  const stackSlots = Array.from(document.querySelectorAll("#cardStack .stack-slot"));
+  const stackCards = Array.from(document.querySelectorAll("#cardStack [data-stack-card]"));
+  const stackArticles = Array.from(document.querySelectorAll("#cardStack .stack-card"));
+  const stackPhotos = Array.from(document.querySelectorAll("#cardStack .stack-photo"));
+  const supportsCssScrollTimeline = Boolean(
+    window.CSS && CSS.supports && CSS.supports("animation-timeline", "scroll()") &&
+    !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  );
+
+  const openFactBtn = document.getElementById("openFactBtn");
+  const epilogueFactBtn = document.getElementById("epilogueFactBtn");
+  const factCountChip = document.getElementById("factCountChip");
+  const factBanner = document.getElementById("factBanner");
+  const factBannerTag = document.getElementById("factBannerTag");
+  const factBannerText = document.getElementById("factBannerText");
+  const factBannerProgress = document.getElementById("factBannerProgress");
+  const closeFactBannerBtn = document.getElementById("closeFactBanner");
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FACTS = Array.isArray(window.TIBET_FACTS) ? window.TIBET_FACTS : [];
+  let factIndex = -1;
+  let factHideTimer = null;
+  let factUnmountTimer = null;
+  let activeFilter = "all";
+  let lastFocused = null;
+  let activeSheet = null;
+  let renderedSlots = [];
+  let renderedShells = [];
+  let renderedPhotos = [];
+
+  function formatRupees(amount) {
+    return "₹" + Number(amount).toLocaleString("en-IN");
+  }
+
+  function padTwo(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  // ------------------------------------------------------------------------
+  // Render 10 Showcase Products into the Sticky Stacked Card Deck
+  // ------------------------------------------------------------------------
+  function renderProducts(fromFilter = false) {
+    const list = activeFilter === "all"
+      ? PRODUCTS
+      : PRODUCTS.filter(p => p.category === activeFilter);
+
+    const frag = document.createDocumentFragment();
+    renderedSlots = [];
+    renderedShells = [];
+    renderedPhotos = [];
+    const total = list.length;
+
+    list.forEach((product, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "menu-deck-slot";
+      slot.style.setProperty("--deck-i", String(idx));
+
+      const shell = document.createElement("div");
+      shell.className = "bezel-shell menu-deck-shell" + (fromFilter ? " filter-in" : "");
+      if (fromFilter) {
+        shell.style.setProperty("--stagger-i", String(Math.min(idx, 6)));
+      }
+
+      const badgesHtml = product.badges
+        .map(b => `<span class="badge ${b.cls}">${b.label}</span>`)
+        .join("");
+
+      const pillTone = idx % 2 === 0 ? "prize-maroon" : "prize-gold";
+
+      shell.innerHTML = `
+        <button type="button" class="bezel-core menu-deck-card" data-open-id="${product.id}" aria-label="${product.name}, ${formatRupees(product.price)}. Card ${idx + 1} of ${total}. Tap for details.">
+          <div class="deck-media">
+            <img
+              src="${product.image}"
+              alt="${product.alt}"
+              width="640"
+              height="400"
+              loading="lazy"
+              decoding="async"
+              class="deck-photo"
+            >
+            <span class="prize-pill ${pillTone}">${formatRupees(product.price)}</span>
+            <span class="deck-num-pill" aria-hidden="true">${padTwo(idx + 1)} / ${padTwo(total)}</span>
+          </div>
+          <div class="deck-body">
+            <div class="product-top">${badgesHtml}</div>
+            <h3 class="product-name">${product.name}</h3>
+            <p class="product-desc">${product.description}</p>
+            <div class="product-footer">
+              <div class="price-wrap">
+                <span class="price">${formatRupees(product.price)}</span>
+                <span class="serving">${product.serving}</span>
+              </div>
+              <span class="deck-tap-hint">
+                <span>Details</span>
+                <span class="details-orb" aria-hidden="true">
+                  <svg width="14" height="14"><use href="#icon-arrow-tr"/></svg>
+                </span>
+              </span>
+            </div>
+          </div>
+        </button>
+      `;
+
+      slot.appendChild(shell);
+      frag.appendChild(slot);
+      renderedSlots.push(slot);
+      renderedShells.push(shell);
+      renderedPhotos.push(shell.querySelector(".deck-photo"));
+    });
+
+    productGrid.innerHTML = "";
+    productGrid.appendChild(frag);
+    if (menuCountNote) {
+      menuCountNote.textContent = `Showing ${total} of ${PRODUCTS.length} stall items`;
+    }
+    if (menuDeckStatus) {
+      menuDeckStatus.textContent = `Card 01 of ${padTwo(total)}`;
+    }
+    requestAnimationFrame(updateScrollChoreography);
+  }
+
+  // Reusable pinned word-by-word scrubbing helper
+  function updateScrubBeat(section, words, trackFill, knotEl, vh) {
+    if (!section || !words.length) return;
+    const rect = section.getBoundingClientRect();
+    const travel = Math.max(1, rect.height - vh);
+    const progress = (-rect.top + vh * 0.16) / (travel + vh * 0.16);
+    const clamped = Math.min(1, Math.max(0, progress));
+    const litCount = Math.round(clamped * words.length);
+    for (let i = 0; i < words.length; i++) {
+      words[i].classList.toggle("is-lit", i < litCount);
+    }
+    if (trackFill) {
+      trackFill.style.transform = `scaleX(${clamped.toFixed(3)})`;
+    }
+    if (knotEl) {
+      const deg = Math.round(clamped * 180);
+      const pop = 0.88 + Math.sin(clamped * Math.PI) * 0.16;
+      knotEl.style.transform = `rotate(${deg}deg) scale(${pop.toFixed(3)})`;
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Unified 60fps rAF Scroll Choreography Engine
+  // ------------------------------------------------------------------------
+  let ticking = false;
+
+  function updateScrollChoreography() {
+    ticking = false;
+    const vh = window.innerHeight || 800;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const docHeight = Math.max(1, document.documentElement.scrollHeight - vh);
+    const totalRatio = Math.min(1, Math.max(0, scrollY / docHeight));
+
+    // 1. Top 4px progress ribbon (JS fallback if CSS scroll-timeline unavailable) + circular % ring
+    if (storyProgressFill && !supportsCssScrollTimeline) {
+      storyProgressFill.style.transform = `scaleX(${totalRatio})`;
+    }
+    const pct = Math.round(totalRatio * 100);
+    if (scrollRingFg) {
+      scrollRingFg.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - totalRatio)).toFixed(2);
+    }
+    if (scrollRingLabel) {
+      scrollRingLabel.textContent = `${pct}%`;
+    }
+    if (scrollRingBtn) {
+      scrollRingBtn.setAttribute("aria-label", `Scroll progress ${pct}%. Tap to return to top`);
+      scrollRingBtn.classList.toggle("is-complete", pct >= 98);
+    }
+
+    if (prefersReducedMotion) return;
+
+    // 1b. Navbar Endless Knot gentle scroll spin
+    if (brandKnot) {
+      brandKnot.style.transform = `rotate(${(scrollY * 0.14).toFixed(1)}deg)`;
+    }
+
+    // 2. Hero exit parallax + 3-speed mountain depth scrub
+    if (scrollY < vh * 1.25) {
+      const heroRatio = Math.min(1, Math.max(0, scrollY / (vh * 0.9)));
+      if (heroInner) {
+        heroInner.style.transform = `translate3d(0, ${Math.round(heroRatio * -40)}px, 0) scale(${(1 - heroRatio * 0.04).toFixed(3)})`;
+        heroInner.style.opacity = (1 - heroRatio * 0.38).toFixed(3);
+      }
+      if (mountainFar) mountainFar.style.transform = `translate3d(0, ${Math.round(scrollY * 0.18)}px, 0)`;
+      if (mountainMid) mountainMid.style.transform = `translate3d(0, ${Math.round(scrollY * 0.10)}px, 0)`;
+      if (mountainNear) mountainNear.style.transform = `translate3d(0, ${Math.round(scrollY * -0.04)}px, 0)`;
+    }
+
+    // 3. Pinned word-by-word scrub beats (Story Beat 1 + Story Beat 2)
+    updateScrubBeat(scrubSection, scrubWords, scrubTrackFill, storyBeatKnot, vh);
+    updateScrubBeat(gamesScrubSection, gamesScrubWords, gamesScrubTrackFill, gamesBeatKnot, vh);
+
+    // 4. Sticky stacked Menu Deck with fanned depth, subtle landing tilt & photo parallax
+    const deckCount = renderedSlots.length;
+    if (deckCount > 0) {
+      const overlapArr = new Array(deckCount).fill(0);
+      let activeCardIdx = 0;
+
+      for (let i = 0; i < deckCount; i++) {
+        const slotTop = renderedSlots[i].getBoundingClientRect().top;
+        if (i >= 1) {
+          const ov = Math.min(1, Math.max(0, (vh * 0.88 - slotTop) / (vh * 0.62)));
+          overlapArr[i] = ov;
+          if (ov >= 0.45) activeCardIdx = i;
+        }
+        // Subtle vertical photo parallax inside each card frame
+        const img = renderedPhotos[i];
+        if (img && slotTop > -vh && slotTop < vh * 1.2) {
+          const pNorm = Math.min(1, Math.max(-1, (slotTop - vh * 0.15) / vh));
+          img.style.transform = `translate3d(0, ${(pNorm * 11).toFixed(1)}px, 0) scale(1.07)`;
+        }
+      }
+
+      for (let i = 0; i < deckCount; i++) {
+        let depth = 0;
+        for (let j = i + 1; j < Math.min(deckCount, i + 4); j++) {
+          depth += overlapArr[j];
+        }
+        const cappedDepth = Math.min(depth, 2.5);
+        const scale = 1 - cappedDepth * 0.042;
+        const shiftY = -cappedDepth * 9;
+        // Very subtle card-table tilt as cards settle behind or arrive from below
+        const arriveTilt = i >= 1 ? (1 - overlapArr[i]) * (i % 2 === 0 ? -1.1 : 1.1) : 0;
+        const backTilt = cappedDepth > 0.05 ? (i % 2 === 0 ? -0.9 : 0.9) * Math.min(1, cappedDepth) : 0;
+        const tilt = arriveTilt + backTilt;
+
+        renderedShells[i].style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+        renderedShells[i].style.opacity = "1";
+        renderedShells[i].classList.toggle("is-active-card", i === activeCardIdx);
+      }
+
+      const deckProg = deckCount === 1 ? 1 : activeCardIdx / (deckCount - 1);
+      if (menuTrackFill) {
+        menuTrackFill.style.transform = `scaleX(${Math.max(1 / deckCount, deckProg).toFixed(3)})`;
+      }
+      if (menuDeckStatus) {
+        menuDeckStatus.textContent = `Card ${padTwo(activeCardIdx + 1)} of ${padTwo(deckCount)}`;
+      }
+    }
+
+    // 5. Sticky stacked challenge posters (tilt, depth, photo parallax & staggered rules)
+    if (stackSlots.length >= 2 && stackCards.length >= 2) {
+      const nextRect = stackSlots[1].getBoundingClientRect();
+      const overlap = Math.min(1, Math.max(0, (vh * 0.85 - nextRect.top) / (vh * 0.65)));
+      const backScale = 1 - overlap * 0.055;
+      const backShift = -overlap * 8;
+      const backTilt = -overlap * 1.15;
+      const frontTilt = (1 - overlap) * 1.15;
+      stackCards[0].style.transform = `translate3d(0, ${backShift.toFixed(1)}px, 0) scale(${backScale.toFixed(3)}) rotate(${backTilt.toFixed(2)}deg)`;
+      stackCards[0].style.opacity = "1";
+      stackCards[1].style.transform = `rotate(${frontTilt.toFixed(2)}deg)`;
+
+      stackArticles.forEach((article, idx) => {
+        const ar = stackSlots[idx].getBoundingClientRect();
+        article.classList.toggle("is-inview", ar.top < vh * 0.84);
+        const photo = stackPhotos[idx];
+        if (photo && ar.top > -vh && ar.top < vh * 1.2) {
+          const pNorm = Math.min(1, Math.max(-1, (ar.top - vh * 0.12) / vh));
+          photo.style.transform = `translate3d(0, ${(pNorm * 10).toFixed(1)}px, 0) scale(1.06)`;
+        }
+      });
+    }
+
+    // 6. Epilogue Endless Knot gentle scale & turn + word-by-word scrub title
+    if (epilogueSection) {
+      const er = epilogueSection.getBoundingClientRect();
+      const eProg = Math.min(1, Math.max(0, (vh - er.top) / (vh * 0.72)));
+      if (epilogueKnot) {
+        epilogueKnot.style.transform = `scale(${(0.84 + eProg * 0.16).toFixed(3)}) rotate(${Math.round((1 - eProg) * -28)}deg)`;
+      }
+      if (epilogueWords.length) {
+        const lit = Math.round(eProg * epilogueWords.length);
+        for (let i = 0; i < epilogueWords.length; i++) {
+          epilogueWords[i].classList.toggle("is-lit", i < lit);
+        }
+      }
+      if (epilogueTrackFill) {
+        epilogueTrackFill.style.transform = `scaleX(${eProg.toFixed(3)})`;
+      }
+    }
+  }
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollChoreography);
+    }
+  }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollChoreography);
+    }
+  }, { passive: true });
+
+  // ------------------------------------------------------------------------
+  // Item Details Bottom Sheet
+  // ------------------------------------------------------------------------
+  function openSheet(el) {
+    lastFocused = document.activeElement;
+    activeSheet = el;
+    document.body.classList.add("sheet-open");
+    sheetBackdrop.hidden = false;
+    el.hidden = false;
+    requestAnimationFrame(() => {
+      sheetBackdrop.classList.add("is-open");
+      el.classList.add("is-open");
+    });
+    const closeBtn = el.querySelector(".sheet-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeSheet() {
+    if (!activeSheet) return;
+    const closing = activeSheet;
+    activeSheet = null;
+    sheetBackdrop.classList.remove("is-open");
+    closing.classList.remove("is-open");
+    document.body.classList.remove("sheet-open");
+    setTimeout(() => {
+      closing.hidden = true;
+      sheetBackdrop.hidden = true;
+      if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+    }, 280);
+  }
+
+  function openProductQuickView(id) {
+    const prod = PRODUCTS.find(p => p.id === id);
+    if (!prod) return;
+
+    const badgesHtml = prod.badges
+      .map(b => `<span class="badge ${b.cls}">${b.label}</span>`)
+      .join("");
+
+    productSheetBody.innerHTML = `
+      <img src="${prod.image}" alt="${prod.alt}" width="640" height="400" class="qv-img qv-stagger" style="--qv-i:0">
+      <div class="product-top qv-stagger" style="--qv-i:1; margin-bottom:6px">${badgesHtml}</div>
+      <h2 id="sheetTitle" class="sheet-title qv-stagger" style="--qv-i:2">${prod.name}</h2>
+      <p class="sheet-sub qv-stagger" style="--qv-i:3">${prod.description}</p>
+      <div class="qv-meta qv-stagger" style="--qv-i:4">
+        <div><strong>Price &amp; Size</strong>${formatRupees(prod.price)} • ${prod.serving}</div>
+        <div><strong>Availability</strong>${prod.stallNote}</div>
+        <div style="grid-column: span 2"><strong>Ingredients / Materials</strong>${prod.details}</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-full qv-stagger" style="--qv-i:5" id="qvDoneBtn">Close Preview</button>
+    `;
+
+    productSheetBody.querySelector("#qvDoneBtn").addEventListener("click", closeSheet);
+    openSheet(productSheet);
+  }
+
+  // ------------------------------------------------------------------------
+  // Top Random Tibet Fact Banner (5 seconds auto-hide)
+  // ------------------------------------------------------------------------
+  function hideFactBanner() {
+    if (factHideTimer) { clearTimeout(factHideTimer); factHideTimer = null; }
+    factBanner.classList.remove("is-visible");
+    if (factUnmountTimer) clearTimeout(factUnmountTimer);
+    factUnmountTimer = setTimeout(() => {
+      factBanner.hidden = true;
+      factBannerProgress.classList.remove("is-running");
+    }, 260);
+  }
+
+  function showRandomFactBanner() {
+    if (!FACTS.length) return;
+    let next = Math.floor(Math.random() * FACTS.length);
+    if (FACTS.length > 1 && next === factIndex) next = (next + 1) % FACTS.length;
+    factIndex = next;
+    const item = FACTS[factIndex];
+
+    factBannerTag.textContent = `Tibet Fact • ${item.cat}`;
+    factBannerText.textContent = item.text;
+
+    if (factUnmountTimer) { clearTimeout(factUnmountTimer); factUnmountTimer = null; }
+    factBanner.hidden = false;
+
+    factBannerProgress.classList.remove("is-running");
+    void factBannerProgress.offsetWidth;
+    factBannerProgress.classList.add("is-running");
+
+    requestAnimationFrame(() => factBanner.classList.add("is-visible"));
+
+    if (factHideTimer) clearTimeout(factHideTimer);
+    factHideTimer = setTimeout(hideFactBanner, 5000);
+  }
+
+  // ------------------------------------------------------------------------
+  // Event Wiring
+  // ------------------------------------------------------------------------
+  filterPills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      const next = pill.dataset.filter;
+      if (next === activeFilter) return;
+      activeFilter = next;
+      filterPills.forEach(p => {
+        const active = p === pill;
+        p.classList.toggle("is-active", active);
+        p.setAttribute("aria-selected", String(active));
+      });
+      renderProducts(true);
+      const menuEl = document.getElementById("menu");
+      if (menuEl && menuEl.getBoundingClientRect().top < -40) {
+        menuEl.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  });
+
+  productGrid.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-open-id]");
+    if (card) openProductQuickView(card.getAttribute("data-open-id"));
+  });
+
+  closeProductSheetBtn.addEventListener("click", closeSheet);
+  sheetBackdrop.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (activeSheet) closeSheet();
+      if (!factBanner.hidden) hideFactBanner();
+    }
+  });
+
+  if (factCountChip && FACTS.length) factCountChip.textContent = String(FACTS.length);
+  if (openFactBtn) openFactBtn.addEventListener("click", showRandomFactBanner);
+  if (epilogueFactBtn) epilogueFactBtn.addEventListener("click", showRandomFactBanner);
+  if (closeFactBannerBtn) closeFactBannerBtn.addEventListener("click", hideFactBanner);
+  if (scrollRingBtn) {
+    scrollRingBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    });
+  }
+
+  // Init
+  renderProducts(false);
+  updateScrollChoreography();
+})();

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Pyramid of six shiny steel glasses on a maroon cloth table beside two soft red balls">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6ead3"/>
+      <stop offset="68%" stop-color="#e7d0ac"/>
+      <stop offset="100%" stop-color="#d2b285"/>
+    </linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9e2828"/>
+      <stop offset="100%" stop-color="#5d1313"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b97a0"/>
+      <stop offset="28%" stop-color="#f7fafc"/>
+      <stop offset="56%" stop-color="#b9c3cb"/>
+      <stop offset="86%" stop-color="#69757e"/>
+      <stop offset="100%" stop-color="#9aa6af"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="32%" cy="28%" r="65%">
+      <stop offset="0%" stop-color="#ff8c7a"/>
+      <stop offset="52%" stop-color="#bd2222"/>
+      <stop offset="100%" stop-color="#6b0f0f"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Warm sunlit fete backdrop -->
+  <rect width="640" height="400" fill="url(#wall)"/>
+
+  <!-- Soft blurred prayer flag bunting -->
+  <g opacity="0.72">
+    <path d="M0,44 Q320,86 640,38" fill="none" stroke="#621515" stroke-width="2"/>
+    <rect x="48" y="48" width="42" height="34" rx="2" fill="#2e6da4" transform="rotate(4 69 65)"/>
+    <rect x="132" y="57" width="42" height="34" rx="2" fill="#fbf6eb" stroke="#cbbba0" stroke-width="1" transform="rotate(2 153 74)"/>
+    <rect x="216" y="61" width="42" height="34" rx="2" fill="#a82c2c"/>
+    <rect x="300" y="62" width="42" height="34" rx="2" fill="#2f6f4e"/>
+    <rect x="384" y="59" width="42" height="34" rx="2" fill="#dba020" transform="rotate(-2 405 76)"/>
+    <rect x="468" y="53" width="42" height="34" rx="2" fill="#2e6da4" transform="rotate(-3 489 70)"/>
+    <rect x="552" y="44" width="42" height="34" rx="2" fill="#a82c2c" transform="rotate(-5 573 61)"/>
+  </g>
+
+  <!-- Stall table covered in maroon & gold woven cloth -->
+  <polygon points="0,286 640,286 640,400 0,400" fill="url(#cloth)"/>
+  <rect y="286" width="640" height="12" fill="#c9921a"/>
+  <rect y="304" width="640" height="4" fill="#f3e0a8" opacity="0.55"/>
+
+  <!-- Soft shadow beneath glass pyramid -->
+  <ellipse cx="305" cy="306" rx="135" ry="15" fill="#320b0b" opacity="0.4"/>
+
+  <!-- 6 Stacked Steel Tumbler Glasses (3-2-1 pyramid) -->
+  <!-- Reusable cup shape drawn cleanly -->
+  <!-- Bottom row (3 cups) -->
+  <g transform="translate(202,226)">
+    <polygon points="4,0 56,0 50,74 10,74" fill="url(#steel)" stroke="#4f5b63" stroke-width="2"/>
+    <ellipse cx="30" cy="0" rx="26" ry="6" fill="#e6edf1" stroke="#4f5b63" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(274,226)">
+    <polygon points="4,0 56,0 50,74 10,74" fill="url(#steel)" stroke="#4f5b63" stroke-width="2"/>
+    <ellipse cx="30" cy="0" rx="26" ry="6" fill="#e6edf1" stroke="#4f5b63" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(346,226)">
+    <polygon points="4,0 56,0 50,74 10,74" fill="url(#steel)" stroke="#4f5b63" stroke-width="2"/>
+    <ellipse cx="30" cy="0" rx="26" ry="6" fill="#e6edf1" stroke="#4f5b63" stroke-width="1.5"/>
+  </g>
+
+  <!-- Middle row (2 cups) -->
+  <g transform="translate(238,154)">
+    <polygon points="4,0 56,0 50,74 10,74" fill="url(#steel)" stroke="#4f5b63" stroke-width="2"/>
+    <ellipse cx="30" cy="0" rx="26" ry="6" fill="#e6edf1" stroke="#4f5b63" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(310,154)">
+    <polygon points="4,0 56,0 50,74 10,74" fill="url(#steel)" stroke="#4f5b63" stroke-width="2"/>
+    <ellipse cx="30" cy="0" rx="26" ry="6" fill="#e6edf1" stroke="#4f5b63" stroke-width="1.5"/>
+  </g>
+
+  <!-- Top row (1 cup) -->
+  <g transform="translate(274,82)">
+    <polygon points="4,0 56,0 50,74 10,74" fill="url(#steel)" stroke="#4f5b63" stroke-width="2"/>
+    <ellipse cx="30" cy="0" rx="26" ry="6" fill="#f3f7f9" stroke="#4f5b63" stroke-width="1.5"/>
+  </g>
+
+  <!-- Two bright red soft throwing balls -->
+  <ellipse cx="106" cy="346" rx="34" ry="10" fill="#2c0909" opacity="0.45"/>
+  <circle cx="104" cy="316" r="32" fill="url(#ball)"/>
+
+  <ellipse cx="508" cy="350" rx="36" ry="10" fill="#2c0909" opacity="0.45"/>
+  <circle cx="506" cy="318" r="34" fill="url(#ball)"/>
+
+  <!-- Gold prize medal badge -->
+  <g transform="translate(494,142)">
+    <circle cx="46" cy="46" r="42" fill="#f5e2ae" stroke="#8c2323" stroke-width="4"/>
+    <text x="46" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#621515">ALL DOWN</text>
+    <text x="46" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="800" fill="#8c2323">₹100</text>
+  </g>
+</svg>

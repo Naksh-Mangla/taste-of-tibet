@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7E1C1C">
+  <meta name="description" content="Taste of Tibet at the school fete — Stall #4. A scroll-driven showcase of 10 foods, drinks, and crafts, 105 simple Tibet facts, and 2 live ₹100 stall challenges.">
+  <title>Taste of Tibet — School Fete • Stall #4</title>
+
+  <!-- Non-blocking font load (instant Georgia/system fallback on tight internet) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  </noscript>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#menu" class="skip-link">Skip to menu</a>
+
+  <!-- Crisp 4px Scroll-Linked Progress Ribbon across very top of screen -->
+  <div class="top-progress-track" aria-hidden="true">
+    <div class="top-progress-fill" id="storyProgressFill"></div>
+  </div>
+
+  <!-- Subtle fixed handmade-paper grain (zero scrolling repaint cost) -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Top Random Tibet Fact Toast Banner (auto-dismisses after 5 seconds) -->
+  <div class="fact-banner" id="factBanner" role="status" aria-live="polite" hidden>
+    <div class="fact-banner-top">
+      <span class="fact-banner-tag-wrap">
+        <svg class="fact-banner-spark" width="14" height="14" aria-hidden="true"><use href="#icon-spark"/></svg>
+        <span class="fact-banner-tag" id="factBannerTag">Tibet Fact</span>
+      </span>
+      <button type="button" class="fact-banner-close" id="closeFactBanner" aria-label="Dismiss fact">
+        <svg width="14" height="14"><use href="#icon-close"/></svg>
+      </button>
+    </div>
+    <p class="fact-banner-text" id="factBannerText"></p>
+    <div class="fact-banner-bar" aria-hidden="true">
+      <div class="fact-banner-progress" id="factBannerProgress"></div>
+    </div>
+  </div>
+
+  <!-- Tiny reusable inline SVG icons -->
+  <svg width="0" height="0" class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-knot" viewBox="0 0 48 48">
+        <path d="M24 6 L34 16 L24 26 L14 16 Z M24 22 L34 32 L24 42 L14 32 Z M10 20 L18 12 L24 18 L16 26 Z M38 20 L30 12 L24 18 L32 26 Z M10 28 L18 36 L24 30 L16 22 Z M38 28 L30 36 L24 30 L32 22 Z"
+              fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="2" fill="currentColor"/>
+      </symbol>
+
+      <symbol id="icon-arrow-tr" viewBox="0 0 24 24">
+        <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="icon-arrow-down" viewBox="0 0 24 24">
+        <path d="M12 5v14M7 14l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="icon-spark" viewBox="0 0 24 24">
+        <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+
+      <symbol id="icon-pin" viewBox="0 0 24 24">
+        <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="12" cy="10.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Fluttering Five-Color Lungta Prayer Flags -->
+  <div class="garland-wrap" aria-hidden="true">
+    <div class="garland-string"></div>
+    <div class="garland-flags">
+      <span class="flag-pennant flag-blue" style="--d:0s"></span>
+      <span class="flag-pennant flag-white" style="--d:0.35s"></span>
+      <span class="flag-pennant flag-red" style="--d:0.7s"></span>
+      <span class="flag-pennant flag-green" style="--d:1.05s"></span>
+      <span class="flag-pennant flag-yellow" style="--d:1.4s"></span>
+      <span class="flag-pennant flag-blue" style="--d:0.2s"></span>
+      <span class="flag-pennant flag-white" style="--d:0.55s"></span>
+      <span class="flag-pennant flag-red" style="--d:0.9s"></span>
+      <span class="flag-pennant flag-green" style="--d:1.25s"></span>
+      <span class="flag-pennant flag-yellow" style="--d:1.6s"></span>
+    </div>
+  </div>
+
+  <!-- Detached Floating Island Pill Navbar with 1:1 Scroll Progress Thread -->
+  <header class="island-nav-wrap" id="top">
+    <div class="island-nav">
+      <a href="#top" class="brand" aria-label="Taste of Tibet home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20"><use href="#icon-knot"/></svg>
+        </span>
+        <span class="brand-name">Taste of Tibet</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Page sections">
+        <a href="#menu" class="nav-link">Menu</a>
+        <a href="#activities" class="nav-link nav-link-accent">Games</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- OPENING SCENE: Wide Typographic Hero + Scrubbed Parallax Peaks (No top hero image) -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-aura" aria-hidden="true"></div>
+      <div class="motes" aria-hidden="true">
+        <span class="mote m1"></span>
+        <span class="mote m2"></span>
+        <span class="mote m3"></span>
+        <span class="mote m4"></span>
+        <span class="mote m5"></span>
+        <span class="mote m6"></span>
+      </div>
+
+      <div class="container hero-inner">
+        <h1 id="hero-title" class="hero-title">
+          <span class="hero-line hero-seq seq-1">Warm flavors &amp; <em>spirited games</em></span>
+          <span class="hero-line hero-seq seq-2">from the roof of the world</span>
+        </h1>
+
+        <p class="hero-lead hero-seq seq-3">
+          Tashi Delek! Welcome to Courtyard Lawn Stall #4 — steaming momos, rich hot chocolate, handmade crafts, and two live challenges with ₹100 cash prizes.
+        </p>
+
+        <div class="hero-cta hero-seq seq-4">
+          <a href="#menu" class="btn btn-primary btn-with-orb">
+            <span>Explore 10 Items</span>
+            <span class="btn-orb" aria-hidden="true">
+              <svg width="15" height="15"><use href="#icon-arrow-down"/></svg>
+            </span>
+          </a>
+          <a href="#activities" class="btn btn-secondary btn-with-orb">
+            <span>Live ₹100 Games</span>
+            <span class="btn-orb btn-orb-warm" aria-hidden="true">
+              <svg width="15" height="15"><use href="#icon-arrow-tr"/></svg>
+            </span>
+          </a>
+        </div>
+
+        <!-- Double-Bezel 2-Column Stats Strip -->
+        <div class="bezel-shell stats-shell hero-seq seq-5">
+          <dl class="bezel-core stall-stats" aria-label="Stall highlights">
+            <div class="stat-item">
+              <dt>Menu &amp; Crafts</dt>
+              <dd>10 Items</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Live Games</dt>
+              <dd>Win ₹100 Each</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Small Button: Random Tibet Fact Banner (5 seconds) -->
+        <button type="button" class="fact-trigger hero-seq seq-5" id="openFactBtn">
+          <svg width="15" height="15" aria-hidden="true"><use href="#icon-spark"/></svg>
+          <span>Tibet Fact</span>
+          <span class="fact-count-chip" id="factCountChip">105</span>
+        </button>
+
+        <a href="#story-beat" class="scroll-cue hero-seq seq-5" aria-label="Scroll to story">
+          <span>Scroll to begin</span>
+          <span class="scroll-cue-arrow" aria-hidden="true">↓</span>
+        </a>
+      </div>
+
+      <!-- Soft drifting Himalayan mist clouds -->
+      <div class="cloud-layer" aria-hidden="true">
+        <span class="cloud c1"></span>
+        <span class="cloud c2"></span>
+        <span class="cloud c3"></span>
+      </div>
+
+      <!-- Layered Himalayan Silhouette (3-speed GPU scroll scrub) -->
+      <div class="mountain-stage" aria-hidden="true">
+        <svg class="mountain-layer mountain-far" viewBox="0 0 1200 180" preserveAspectRatio="none">
+          <path d="M0,180 L0,118 L110,72 L225,112 L365,42 L510,104 L655,28 L805,94 L945,48 L1085,102 L1200,66 L1200,180 Z"/>
+        </svg>
+        <svg class="mountain-layer mountain-mid" viewBox="0 0 1200 180" preserveAspectRatio="none">
+          <path d="M0,180 L0,136 L145,88 L280,134 L445,74 L605,126 L755,68 L915,124 L1065,86 L1200,128 L1200,180 Z"/>
+        </svg>
+        <svg class="mountain-layer mountain-near" viewBox="0 0 1200 180" preserveAspectRatio="none">
+          <path d="M0,180 L0,152 L190,118 L390,152 L610,108 L840,148 L1045,116 L1200,148 L1200,180 Z"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SCRUBBING STORY STATEMENT (Words light up 1:1 with scroll + inline micro-photos) -->
+    <section class="story-scrub-section" id="story-beat" aria-label="Our stall story">
+      <div class="story-scrub-sticky">
+        <div class="beat-motes" aria-hidden="true">
+          <span class="mote bm1"></span>
+          <span class="mote bm2"></span>
+          <span class="mote bm3"></span>
+        </div>
+        <div class="container story-scrub-inner">
+          <span class="beat-knot" id="storyBeatKnot" aria-hidden="true">
+            <svg width="24" height="24"><use href="#icon-knot"/></svg>
+          </span>
+          <p class="scrub-statement" id="scrubStatement">
+            <span class="sw">Every</span>
+            <span class="sw">warm</span>
+            <span class="sw">plate</span>
+            <span class="sw">of</span>
+            <span class="inline-pill-media sw" aria-hidden="true">
+              <img src="images/momos.webp" alt="" width="120" height="68" loading="lazy" decoding="async">
+            </span>
+            <span class="sw">steaming</span>
+            <span class="sw">momos,</span>
+            <span class="sw">every</span>
+            <span class="sw">sip</span>
+            <span class="sw">of</span>
+            <span class="inline-pill-media sw" aria-hidden="true">
+              <img src="images/pocha.webp" alt="" width="120" height="68" loading="lazy" decoding="async">
+            </span>
+            <span class="sw">butter</span>
+            <span class="sw">tea</span>
+            <span class="sw">and</span>
+            <span class="sw">hot</span>
+            <span class="sw">chocolate,</span>
+            <span class="sw">brings</span>
+            <span class="sw">a</span>
+            <span class="sw">little</span>
+            <span class="sw">piece</span>
+            <span class="sw">of</span>
+            <span class="sw">Tibet</span>
+            <span class="sw">to</span>
+            <span class="sw">our</span>
+            <span class="sw">school</span>
+            <span class="sw">fete</span>
+            <span class="sw">lawn.</span>
+          </p>
+          <div class="scrub-track" aria-hidden="true">
+            <div class="scrub-track-fill" id="scrubTrackFill"></div>
+          </div>
+          <p class="scrub-sub">Open 10 AM to 4 PM • Courtyard Lawn, Stall #4</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU STORY DECK: Stacked collectible cards just like the Games posters -->
+    <section id="menu" class="menu-deck-section" aria-labelledby="menu-title">
+      <div class="container">
+        <div class="deck-head">
+          <h2 id="menu-title" class="split-title">Ten stall favorites, made to share</h2>
+          <p class="split-sub">
+            Scroll through the deck like printed recipe cards — hand-pleated dumplings, velvety hot chocolate, warm noodle soup, and handmade keepsakes. Tap any card to peek inside.
+          </p>
+
+          <!-- Clean Pill Filter Bar -->
+          <div class="filter-bar" role="tablist" aria-label="Filter stall items">
+            <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-filter="all">All (10)</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="food">Food (5)</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="drinks">Drinks (3)</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="crafts">Crafts (2)</button>
+          </div>
+
+          <div class="deck-meta-row">
+            <span class="scroll-count-note" id="menuCountNote" aria-live="polite">Showing 10 of 10 stall items</span>
+            <span class="deck-hint">Scroll to flip • Tap for details</span>
+          </div>
+        </div>
+
+        <!-- Sticky Stacked Menu Card Deck (populated by app.js) -->
+        <div class="card-stack menu-card-stack" id="productGrid" aria-live="polite"></div>
+
+        <!-- Subtle Deck Progress Bar below/inside deck flow -->
+        <div class="deck-footer-bar" aria-hidden="true">
+          <div class="scrub-track deck-scrub-track">
+            <div class="scrub-track-fill" id="menuTrackFill"></div>
+          </div>
+          <span class="deck-progress-caption" id="menuDeckStatus">Card 01 of 10</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCRUBBING STORY BEAT 2: Bridges Food Deck to Live Games Deck -->
+    <section class="story-scrub-section story-scrub-compact" id="games-beat" aria-label="Transition to live stall games">
+      <div class="story-scrub-sticky">
+        <div class="beat-motes" aria-hidden="true">
+          <span class="mote bm1"></span>
+          <span class="mote bm2"></span>
+          <span class="mote bm3"></span>
+        </div>
+        <div class="container story-scrub-inner">
+          <span class="beat-knot" id="gamesBeatKnot" aria-hidden="true">
+            <svg width="24" height="24"><use href="#icon-spark"/></svg>
+          </span>
+          <p class="scrub-statement" id="gamesScrubStatement">
+            <span class="sw">Finished</span>
+            <span class="sw">your</span>
+            <span class="sw">snack?</span>
+            <span class="sw">Try</span>
+            <span class="sw">our</span>
+            <span class="inline-pill-media sw" aria-hidden="true">
+              <img src="images/hang_activity.svg" alt="" width="120" height="68" loading="lazy" decoding="async">
+            </span>
+            <span class="sw">bar</span>
+            <span class="sw">challenge</span>
+            <span class="sw">or</span>
+            <span class="sw">aim</span>
+            <span class="sw">at</span>
+            <span class="inline-pill-media sw" aria-hidden="true">
+              <img src="images/glass_activity.svg" alt="" width="120" height="68" loading="lazy" decoding="async">
+            </span>
+            <span class="sw">stacked</span>
+            <span class="sw">glasses</span>
+            <span class="sw">to</span>
+            <span class="sw">win</span>
+            <span class="sw">₹100</span>
+            <span class="sw">live.</span>
+          </p>
+          <div class="scrub-track" aria-hidden="true">
+            <div class="scrub-track-fill" id="gamesScrubTrackFill"></div>
+          </div>
+          <p class="scrub-sub">Live at Stall #4 • Two ₹100 Challenges</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STACKED LIVE CHALLENGE POSTERS (Scroll-linked sticky card stacking!) -->
+    <section id="activities" class="games-stack-section" aria-labelledby="activities-title">
+      <div class="container">
+        <div class="games-head">
+          <h2 id="activities-title" class="split-title">Two live challenges. One hundred rupees each.</h2>
+          <p class="split-sub">
+            No timers on your phone — step right up physically at Stall #4, cheer with your friends, and take home ₹100 when you clear the challenge.
+          </p>
+        </div>
+
+        <div class="card-stack" id="cardStack">
+          <!-- Stacked Card 1 -->
+          <div class="stack-slot" style="--stack-i: 0">
+            <div class="bezel-shell stack-shell" data-stack-card>
+              <article class="bezel-core stack-card" id="activity-hang">
+                <div class="stack-media">
+                  <img
+                    src="images/hang_activity.svg"
+                    alt="School fete dead-hang challenge bar decorated in maroon and gold beneath fluttering Tibetan prayer flags"
+                    width="640"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                    class="stack-photo"
+                  >
+                  <span class="prize-pill prize-gold">Win ₹100</span>
+                </div>
+
+                <div class="stack-body">
+                  <h3 class="stack-title">Hold in the Air (10 Min)</h3>
+                  <p class="stack-desc">
+                    Test your grip and focus on our decorated stall bar! Keep your entire body off the ground for 10 full minutes to win <strong>₹100</strong>.
+                  </p>
+
+                  <ol class="rules-list">
+                    <li class="rule-item">
+                      <span class="rule-num">1</span>
+                      <span>Grip the overhead bar firmly with both hands.</span>
+                    </li>
+                    <li class="rule-item">
+                      <span class="rule-num">2</span>
+                      <span>Lift your feet clear off the ground when the stall host says go.</span>
+                    </li>
+                    <li class="rule-item">
+                      <span class="rule-num">3</span>
+                      <span>Hold steady for <strong>10 full minutes</strong> without touching down to win ₹100!</span>
+                    </li>
+                  </ol>
+
+                  <div class="live-badge">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <svg width="16" height="16" aria-hidden="true"><use href="#icon-pin"/></svg>
+                    <span>Played physically at Stall #4 • Open all day</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Stacked Card 2 (glides up & stacks smoothly over Card 1!) -->
+          <div class="stack-slot" style="--stack-i: 1">
+            <div class="bezel-shell stack-shell" data-stack-card>
+              <article class="bezel-core stack-card" id="activity-glasses">
+                <div class="stack-media">
+                  <img
+                    src="images/glass_activity.svg"
+                    alt="Pyramid of six shiny steel glasses stacked on a maroon cloth table with two soft red throwing balls"
+                    width="640"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                    class="stack-photo"
+                  >
+                  <span class="prize-pill prize-maroon">Win ₹100</span>
+                </div>
+
+                <div class="stack-body">
+                  <h3 class="stack-title">Glass Knockdown</h3>
+                  <p class="stack-desc">
+                    Stand behind the line, take careful aim at the pyramid of shiny steel glasses, and knock <strong>every single glass</strong> down to win <strong>₹100</strong>!
+                  </p>
+
+                  <ol class="rules-list">
+                    <li class="rule-item">
+                      <span class="rule-num">1</span>
+                      <span>Stand behind the marked throw line facing the stacked glasses.</span>
+                    </li>
+                    <li class="rule-item">
+                      <span class="rule-num">2</span>
+                      <span>Throw the soft balls smoothly at the stack.</span>
+                    </li>
+                    <li class="rule-item">
+                      <span class="rule-num">3</span>
+                      <span>Knock <strong>all glasses completely off</strong> the stack to win ₹100!</span>
+                    </li>
+                  </ol>
+
+                  <div class="live-badge">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <svg width="16" height="16" aria-hidden="true"><use href="#icon-pin"/></svg>
+                    <span>Played physically at Stall #4 • Bring your friends</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING CURTAIN: Warm Deep Maroon Farewell -->
+    <section class="epilogue" aria-labelledby="epilogue-title">
+      <div class="lungta-divider" aria-hidden="true">
+        <span class="stripe-blue"></span>
+        <span class="stripe-white"></span>
+        <span class="stripe-red"></span>
+        <span class="stripe-green"></span>
+        <span class="stripe-yellow"></span>
+      </div>
+      <div class="container epilogue-inner">
+        <span class="epilogue-glow" aria-hidden="true"></span>
+        <span class="epilogue-knot" aria-hidden="true">
+          <svg width="34" height="34"><use href="#icon-knot"/></svg>
+        </span>
+        <h2 id="epilogue-title" class="epilogue-title epilogue-scrub">
+          <span class="ew">Tashi</span>
+          <span class="ew">Delek</span>
+          <span class="ew">—</span>
+          <span class="ew">see</span>
+          <span class="ew">you</span>
+          <span class="ew">on</span>
+          <span class="ew">the</span>
+          <span class="ew">lawn!</span>
+        </h2>
+        <div class="scrub-track epilogue-scrub-track" aria-hidden="true">
+          <div class="scrub-track-fill epilogue-track-fill" id="epilogueTrackFill"></div>
+        </div>
+        <p class="epilogue-lead">
+          Warm food, bright smiles, and two live ₹100 challenges waiting at <strong>Stall #4, Courtyard Lawn</strong> from 10:00 AM to 4:00 PM.
+        </p>
+        <div class="epilogue-cta">
+          <a href="#top" class="btn btn-gold-soft">Back to the Top ↑</a>
+          <button type="button" class="btn btn-outline-light" id="epilogueFactBtn">
+            <svg width="15" height="15" aria-hidden="true"><use href="#icon-spark"/></svg>
+            <span>One More Tibet Fact</span>
+          </button>
+        </div>
+        <p class="footer-note">Taste of Tibet • School Fete Showcase (sample test data).</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Backdrop & Item Details Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+  <div class="bottom-sheet" id="productSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <button type="button" class="sheet-close" id="closeProductSheet" aria-label="Close item details">
+      <svg width="18" height="18"><use href="#icon-close"/></svg>
+    </button>
+    <div class="sheet-content" id="productSheetBody"></div>
+  </div>
+
+  <!-- Floating Scroll-Linked Progress Ring (tap to jump back to top) -->
+  <button type="button" class="scroll-ring-btn" id="scrollRingBtn" aria-label="Scroll progress 0%. Tap to return to top">
+    <svg class="scroll-ring-svg" viewBox="0 0 52 52" aria-hidden="true">
+      <circle class="scroll-ring-bg" cx="26" cy="26" r="22"/>
+      <circle class="scroll-ring-fg" id="scrollRingFg" cx="26" cy="26" r="22"/>
+    </svg>
+    <span class="scroll-ring-label" id="scrollRingLabel">0%</span>
+  </button>
+
+  <script src="facts.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

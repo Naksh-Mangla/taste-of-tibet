@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Outdoor school fete dead-hang challenge bar under colorful Tibetan prayer flags">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ab8db"/>
+      <stop offset="55%" stop-color="#dfeef5"/>
+      <stop offset="100%" stop-color="#f7ecd4"/>
+    </linearGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d9460"/>
+      <stop offset="100%" stop-color="#35613a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="80%" cy="22%" r="28%">
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#ffe599" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffe599" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky & sunlit haze -->
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <rect width="640" height="400" fill="url(#sun)"/>
+
+  <!-- Distant soft Himalayan-inspired hills -->
+  <path d="M0,255 Q120,175 245,235 Q360,165 490,225 Q575,190 640,220 L640,300 L0,300 Z" fill="#9fb6c4" opacity="0.48"/>
+  <path d="M0,270 Q150,218 310,262 Q475,210 640,258 L640,310 L0,310 Z" fill="#779976" opacity="0.45"/>
+
+  <!-- School fete grassy lawn -->
+  <rect y="280" width="640" height="120" fill="url(#lawn)"/>
+  <ellipse cx="320" cy="336" rx="195" ry="20" fill="#234127" opacity="0.32"/>
+
+  <!-- Prayer flag string across top -->
+  <path d="M0,48 Q320,96 640,42" fill="none" stroke="#5b2019" stroke-width="2.2" opacity="0.7"/>
+  <g transform="translate(30,52) rotate(5)"><rect width="38" height="32" rx="2" fill="#2e6da4"/></g>
+  <g transform="translate(92,62) rotate(3)"><rect width="38" height="32" rx="2" fill="#faf4e8" stroke="#c7bba5" stroke-width="1"/></g>
+  <g transform="translate(154,68) rotate(2)"><rect width="38" height="32" rx="2" fill="#a82c2c"/></g>
+  <g transform="translate(216,71) rotate(1)"><rect width="38" height="32" rx="2" fill="#2f6f4e"/></g>
+  <g transform="translate(278,72)"><rect width="38" height="32" rx="2" fill="#dba020"/></g>
+  <g transform="translate(340,70) rotate(-1)"><rect width="38" height="32" rx="2" fill="#2e6da4"/></g>
+  <g transform="translate(402,66) rotate(-2)"><rect width="38" height="32" rx="2" fill="#faf4e8" stroke="#c7bba5" stroke-width="1"/></g>
+  <g transform="translate(464,60) rotate(-3)"><rect width="38" height="32" rx="2" fill="#a82c2c"/></g>
+  <g transform="translate(526,52) rotate(-5)"><rect width="38" height="32" rx="2" fill="#2f6f4e"/></g>
+  <g transform="translate(588,43) rotate(-6)"><rect width="38" height="32" rx="2" fill="#dba020"/></g>
+
+  <!-- Soft ground safety mat -->
+  <rect x="200" y="316" width="240" height="26" rx="8" fill="#8c2323"/>
+  <rect x="208" y="320" width="224" height="6" rx="3" fill="#c9921a" opacity="0.6"/>
+
+  <!-- Hang challenge frame posts -->
+  <rect x="148" y="122" width="20" height="218" rx="6" fill="#4f1212"/>
+  <rect x="152" y="122" width="6" height="218" rx="3" fill="#7a2222"/>
+  <rect x="472" y="122" width="20" height="218" rx="6" fill="#4f1212"/>
+  <rect x="476" y="122" width="6" height="218" rx="3" fill="#7a2222"/>
+
+  <!-- Top diagonal support braces -->
+  <line x1="158" y1="168" x2="206" y2="128" stroke="#621515" stroke-width="12" stroke-linecap="round"/>
+  <line x1="482" y1="168" x2="434" y2="128" stroke="#621515" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Main horizontal grip bar wrapped in maroon & gold grip tape -->
+  <rect x="136" y="116" width="368" height="18" rx="9" fill="#3a3330"/>
+  <rect x="218" y="116" width="204" height="18" rx="4" fill="#c9921a"/>
+  <path d="M228,116 L242,134 M260,116 L274,134 M292,116 L306,134 M324,116 L338,134 M356,116 L370,134 M388,116 L402,134"
+        stroke="#8c2323" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Friendly silhouetted student holding in air -->
+  <g fill="#2b1b14">
+    <!-- Hands gripping bar -->
+    <circle cx="282" cy="124" r="9"/>
+    <circle cx="358" cy="124" r="9"/>
+    <!-- Arms -->
+    <path d="M282,126 L296,178" stroke="#2b1b14" stroke-width="15" stroke-linecap="round"/>
+    <path d="M358,126 L344,178" stroke="#2b1b14" stroke-width="15" stroke-linecap="round"/>
+    <!-- Head -->
+    <circle cx="320" cy="164" r="19"/>
+    <!-- Torso -->
+    <rect x="296" y="182" width="48" height="62" rx="18" fill="#8c2323"/>
+    <rect x="304" y="192" width="32" height="10" rx="5" fill="#f3e0a8" opacity="0.85"/>
+    <!-- Bent legs off the ground -->
+    <path d="M308,242 L298,278 L278,284" fill="none" stroke="#2b1b14" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M332,242 L342,278 L364,284" fill="none" stroke="#2b1b14" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Clear gap arrows indicating off-the-ground hold -->
+  <g stroke="#fff8e3" stroke-width="3" stroke-linecap="round" opacity="0.9">
+    <line x1="320" y1="266" x2="320" y2="306" stroke-dasharray="5 5"/>
+    <polyline points="312,298 320,308 328,298" fill="none"/>
+  </g>
+
+  <!-- Cheerful gold prize badge -->
+  <g transform="translate(514,228)">
+    <circle cx="44" cy="44" r="42" fill="#f5e2ae" stroke="#8c2323" stroke-width="4"/>
+    <text x="44" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#621515">10 MIN</text>
+    <text x="44" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#8c2323">₹100</text>
+  </g>
+</svg>
