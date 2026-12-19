@@ -45,6 +45,8 @@ RULES:
 const MODEL = "@cf/meta/llama-3.1-8b-instruct";
 const NVIDIA_MODEL = "meta/llama-3.1-8b-instruct";
 const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const ALLOWED_PRICES = new Set(["40", "50", "60", "70", "80", "90", "100", "110", "120", "150"]);
 
 // Guardrail: strip any ₹ amount that is not a real menu/game price.
@@ -121,6 +123,33 @@ async function runNvidiaNIM(env, chatMessages) {
   return reply;
 }
 
+async function runGemini(env, userMessages) {
+  if (!env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY secret not configured");
+  const contents = userMessages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+  const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: {
+        maxOutputTokens: 220,
+        temperature: 0.3,
+      },
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Gemini HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const reply = guardPrices((data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim());
+  if (!reply) throw new Error("Empty Gemini response");
+  return reply;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -137,7 +166,7 @@ export default {
     if (request.method !== "POST") {
       return jsonResponse(request, { error: "Method not allowed" }, 405);
     }
-    if (!env.AI && !env.NVIDIA_API_KEY) {
+    if (!env.AI && !env.NVIDIA_API_KEY && !env.GEMINI_API_KEY) {
       return jsonResponse(request, { error: "AI backend not configured" }, 500);
     }
     if (rateLimited(request)) {
@@ -176,7 +205,15 @@ export default {
       const reply = await runNvidiaNIM(env, chatMessages);
       return jsonResponse(request, { reply, provider: "nvidia" });
     } catch (nvErr) {
-      console.error("NVIDIA NIM fallback failed:", nvErr.message);
+      console.warn("NVIDIA NIM failed, trying Gemini fallback:", nvErr.message);
+    }
+
+    // 3. Third fallback: Gemini 3.5 Flash Lite
+    try {
+      const reply = await runGemini(env, messages);
+      return jsonResponse(request, { reply, provider: "gemini" });
+    } catch (gmErr) {
+      console.error("Gemini fallback failed:", gmErr.message);
       return jsonResponse(request, { error: "AI is busy right now — please try again in a moment." }, 502);
     }
   },
