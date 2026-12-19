@@ -106,8 +106,12 @@ body.sheet-open { overflow: hidden; }
   padding: 0;
   border: 1.5px solid var(--ring-strong);
   border-radius: 50%;
-  background: var(--bg-card);
-  box-shadow: 0 3px 0 rgba(66, 20, 16, 0.18), 0 8px 18px rgba(34, 16, 10, 0.14);
+  /* Glassmorphism: frosted translucent cream. Without backdrop-filter support
+     this still reads as a soft cream disc (0.72 opacity keeps % label legible). */
+  background: rgba(255, 253, 248, 0.72);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 0 rgba(66, 20, 16, 0.18), 0 8px 18px rgba(34, 16, 10, 0.14);
   display: grid;
   place-items: center;
   color: var(--maroon-deep);
@@ -999,6 +1003,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     border-right: 1.5px solid var(--ring-strong);
   }
 }
+
+/* <picture> wrappers (responsive 480w mobile variants) must fill the media frame */
+.deck-media picture, .sheet-content picture { display: block; }
+.deck-media picture { width: 100%; height: 100%; }
 
 .deck-photo {
   width: 100%;

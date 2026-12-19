@@ -1,0 +1,8 @@
+# Taste of Tibet — AI chat backend (Cloudflare Workers AI, free tier)
+name = "taste-of-tibet-ai"
+main = "worker.js"
+compatibility_date = "2025-04-01"
+workers_dev = true
+
+[ai]
+binding = "AI"

@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Taste of Tibet — AI Chat Backend (Cloudflare Worker + Workers AI)
+   --------------------------------------------------------------------------
+   Why a backend? The website is static, so an AI API key can never live in
+   the page JavaScript. This Worker holds the key/binding server-side and
+   only exposes POST /chat. It also pins the stall's menu/games in a system
+   prompt so answers use the real items and prices.
+
+   Deploy (free tier):
+     cd ai-backend
+     npx wrangler deploy
+   Then copy the printed workers.dev URL into CHAT_ENDPOINT in ../app.js
+   ========================================================================== */
+
+const SYSTEM_PROMPT = `You are the AI helper for "Taste of Tibet", a school fete food stall.
+Stall #4, Courtyard Lawn, open 10 AM to 4 PM. The whole menu is 100% vegetarian.
+"Tashi Delek" is a Tibetan greeting wishing good luck, health and happiness.
+
+MENU (name — price — serving):
+- Steamed Veg Momos — ₹80 — 6 pcs (mild spicy)
+- Crispy Paneer Kothey — ₹110 — 6 pcs (spicy dip)
+- Shapaley Veggie Pies — ₹100 — 2 pcs
+- Warm Thukpa Noodle Soup — ₹90 — 1 bowl (veg)
+- Sweet Tingmo & Honey — ₹60 — 2 rolls (veg)
+- Po Cha (Butter Tea) — ₹50 — 1 cup
+- Rich Hot Chocolate — ₹70 — 1 cup (veg)
+- Himalayan Ginger-Lemon Tea — ₹40 — 1 cup (veg)
+- Mini Lungta Prayer Flags — ₹120 — 5-flag strand (craft)
+- Beaded Turquoise Bracelet — ₹150 — 1 piece (craft)
+
+LIVE GAMES at the stall (₹100 prize each):
+1) Hold in the Air — hang from the bar with feet off the ground for 10 full minutes.
+2) Glass Knockdown — knock all stacked steel glasses down with soft balls.
+
+RULES:
+- Answer in short, friendly, simple English (maximum 70 words).
+- Only talk about this stall, its food/games, and simple Tibet facts for kids.
+- Never invent items, prices, timings or offers. Copy prices EXACTLY from
+  the menu above (₹40, ₹50, ₹60, ₹70, ₹80, ₹90, ₹100, ₹110, ₹120, ₹150) —
+  never change a digit. If you do not know, or the question is about
+  allergies, stock, or payment, tell the visitor to ask the stall staff
+  at Stall #4.
+- Never ask for personal information (name, phone, school, etc.).`;
+
+const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const ALLOWED_PRICES = new Set(["40", "50", "60", "70", "80", "90", "100", "110", "120", "150"]);
+
+// Guardrail: strip any ₹ amount that is not a real menu/game price.
+function guardPrices(text) {
+  return text.replace(/₹\s?\d[\d,]*/g, (m) => {
+    const amount = m.replace(/[₹,\s]/g, "").replace(/^0+(?=\d)/, "");
+    return ALLOWED_PRICES.has(amount) ? m : "";
+  }).replace(/\s{2,}/g, " ").trim();
+}
+const MAX_MESSAGES = 10;
+const MAX_CHARS = 500;
+const RATE_LIMIT = 10; // requests per minute per IP (best-effort, per isolate)
+const hits = new Map();
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin") || "*";
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
+}
+
+function jsonResponse(request, body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders(request), "Content-Type": "application/json" },
+  });
+}
+
+function rateLimited(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 60_000);
+  list.push(now);
+  hits.set(ip, list);
+  return list.length > RATE_LIMIT;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(request) });
+    }
+    if (request.method === "GET") {
+      return jsonResponse(request, { ok: true, service: "taste-of-tibet-ai" });
+    }
+    if (url.pathname !== "/chat") {
+      return jsonResponse(request, { error: "Not found" }, 404);
+    }
+    if (request.method !== "POST") {
+      return jsonResponse(request, { error: "Method not allowed" }, 405);
+    }
+    if (!env.AI) {
+      return jsonResponse(request, { error: "AI binding not configured" }, 500);
+    }
+    if (rateLimited(request)) {
+      return jsonResponse(request, { error: "Too many messages — please wait a minute." }, 429);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse(request, { error: "Invalid JSON" }, 400);
+    }
+
+    const raw = Array.isArray(body?.messages) ? body.messages : [];
+    const messages = raw
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-MAX_MESSAGES)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
+
+    if (!messages.some((m) => m.role === "user")) {
+      return jsonResponse(request, { error: "No user message" }, 400);
+    }
+
+    try {
+      const result = await env.AI.run(MODEL, {
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+        max_tokens: 220,
+        temperature: 0.3,
+      });
+      const reply = guardPrices((result?.response || "").trim());
+      if (!reply) throw new Error("Empty AI response");
+      return jsonResponse(request, { reply });
+    } catch (err) {
+      console.error("AI run failed:", err);
+      return jsonResponse(request, { error: "AI is busy right now — please try again in a moment." }, 502);
+    }
+  },
+};

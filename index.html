@@ -78,7 +78,9 @@
   </svg>
 
   <!-- Fluttering Five-Color Lungta Prayer Flags -->
-  <div class="garland-wrap" aria-hidden="true">
+  <!-- id="top" lives here (static element), NOT on the sticky header below:
+       a sticky element's offset moves with scroll, so #top anchors go nowhere. -->
+  <div class="garland-wrap" id="top" aria-hidden="true">
     <div class="garland-string"></div>
     <div class="garland-flags">
       <span class="flag-pennant flag-blue" style="--d:0s"></span>
@@ -95,7 +97,7 @@
   </div>
 
   <!-- Detached Floating Island Pill Navbar with 1:1 Scroll Progress Thread -->
-  <header class="island-nav-wrap" id="top">
+  <header class="island-nav-wrap">
     <div class="island-nav">
       <a href="#top" class="brand" aria-label="Taste of Tibet home">
         <span class="brand-mark" aria-hidden="true">
@@ -215,7 +217,7 @@
             <span class="sw">plate</span>
             <span class="sw">of</span>
             <span class="inline-pill-media sw" aria-hidden="true">
-              <img src="images/momos.webp" alt="" width="120" height="68" loading="lazy" decoding="async">
+              <img src="images/momos-240.webp" alt="" width="120" height="68" loading="lazy" decoding="async">
             </span>
             <span class="sw">steaming</span>
             <span class="sw">momos,</span>
@@ -223,7 +225,7 @@
             <span class="sw">sip</span>
             <span class="sw">of</span>
             <span class="inline-pill-media sw" aria-hidden="true">
-              <img src="images/pocha.webp" alt="" width="120" height="68" loading="lazy" decoding="async">
+              <img src="images/pocha-240.webp" alt="" width="120" height="68" loading="lazy" decoding="async">
             </span>
             <span class="sw">butter</span>
             <span class="sw">tea</span>

@@ -39,29 +39,29 @@
       stallNote: "Served piping hot"
     },
     {
-      id: "chicken-kothey",
-      name: "Crispy Chicken Kothey",
+      id: "paneer-kothey",
+      name: "Crispy Paneer Kothey",
       category: "food",
       price: 110,
       serving: "6 pcs",
       image: "images/kothey.webp",
       alt: "Golden pan-fried Tibetan Kothey momos topped with chopped spring onions",
-      badges: [{ label: "Non-Veg", cls: "badge-meat" }, { label: "Spicy Dip", cls: "badge-spicy" }],
-      description: "Half-steamed, half-pan-fried momos with a crisp golden bottom and juicy herb-spiced filling.",
-      details: "Minced chicken, coriander, scallion, ginger, and toasted cumin.",
+      badges: [{ label: "Veg", cls: "badge-veg" }, { label: "Spicy Dip", cls: "badge-spicy" }],
+      description: "Half-steamed, half-pan-fried momos with a crisp golden bottom and juicy paneer filling.",
+      details: "Crumbled paneer, coriander, scallion, ginger, and toasted cumin.",
       stallNote: "Crisped to order"
     },
     {
       id: "shapaley",
-      name: "Shapaley Meat Pies",
+      name: "Shapaley Veggie Pies",
       category: "food",
       price: 100,
       serving: "2 pcs",
       image: "images/shapaley.webp",
       alt: "Two golden fried half-moon Tibetan Shapaley pies on parchment paper",
-      badges: [{ label: "Non-Veg", cls: "badge-meat" }],
-      description: "Flaky half-moon fried pastry pockets packed with peppery spiced filling and spring onions.",
-      details: "Crisp pastry crust, minced filling, black pepper, mild garlic.",
+      badges: [{ label: "Veg", cls: "badge-veg" }],
+      description: "Flaky half-moon fried pastry pockets packed with peppery spiced veggie filling and spring onions.",
+      details: "Crisp pastry crust, mixed veggies, black pepper, mild garlic.",
       stallNote: "Golden & crispy"
     },
     {
@@ -250,15 +250,19 @@
       shell.innerHTML = `
         <button type="button" class="bezel-core menu-deck-card" data-open-id="${product.id}" aria-label="${product.name}, ${formatRupees(product.price)}. Card ${idx + 1} of ${total}. Tap for details.">
           <div class="deck-media">
-            <img
-              src="${product.image}"
-              alt="${product.alt}"
-              width="640"
-              height="400"
-              loading="lazy"
-              decoding="async"
-              class="deck-photo"
-            >
+            <picture>
+              ${product.image.endsWith(".webp") ? `<source media="(max-width: 819px)" srcset="${product.image.replace(".webp", "-480.webp")}">` : ""}
+              <img
+                src="${product.image}"
+                alt="${product.alt}"
+                width="640"
+                height="400"
+                loading="${idx === 0 ? "eager" : "lazy"}"
+                ${idx === 0 ? 'fetchpriority="high"' : ""}
+                decoding="async"
+                class="deck-photo"
+              >
+            </picture>
             <span class="prize-pill ${pillTone}">${formatRupees(product.price)}</span>
             <span class="deck-num-pill" aria-hidden="true">${padTwo(idx + 1)} / ${padTwo(total)}</span>
           </div>
@@ -515,7 +519,10 @@
       .join("");
 
     productSheetBody.innerHTML = `
-      <img src="${prod.image}" alt="${prod.alt}" width="640" height="400" class="qv-img qv-stagger" style="--qv-i:0">
+      <picture>
+        ${prod.image.endsWith(".webp") ? `<source media="(max-width: 819px)" srcset="${prod.image.replace(".webp", "-480.webp")}">` : ""}
+        <img src="${prod.image}" alt="${prod.alt}" width="640" height="400" class="qv-img qv-stagger" style="--qv-i:0">
+      </picture>
       <div class="product-top qv-stagger" style="--qv-i:1; margin-bottom:6px">${badgesHtml}</div>
       <h2 id="sheetTitle" class="sheet-title qv-stagger" style="--qv-i:2">${prod.name}</h2>
       <p class="sheet-sub qv-stagger" style="--qv-i:3">${prod.description}</p>
