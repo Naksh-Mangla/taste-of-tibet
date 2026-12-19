@@ -157,8 +157,35 @@
 
   // DOM refs
   const productGrid = document.getElementById("productGrid");
+  const filterBar = document.querySelector(".filter-bar");
   const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
   const menuCountNote = document.getElementById("menuCountNote");
+
+  // iOS Segmented Control sliding pill indicator (pure GPU transform)
+  let filterIndicator = null;
+  function updateFilterIndicator(instant = false) {
+    if (!filterBar || !filterIndicator) return;
+    const active = filterBar.querySelector(".filter-pill.is-active");
+    if (!active) return;
+    if (instant) filterIndicator.style.transition = "none";
+    const x = active.offsetLeft;
+    const w = active.offsetWidth;
+    filterIndicator.style.width = `${w}px`;
+    filterIndicator.style.transform = `translate3d(${x}px, 0, 0)`;
+    if (instant) {
+      void filterIndicator.offsetWidth;
+      filterIndicator.style.transition = "";
+    }
+  }
+  if (filterBar && filterPills.length) {
+    filterIndicator = document.createElement("span");
+    filterIndicator.className = "filter-indicator";
+    filterIndicator.setAttribute("aria-hidden", "true");
+    filterBar.insertBefore(filterIndicator, filterBar.firstChild);
+    filterBar.classList.add("has-indicator");
+    requestAnimationFrame(() => updateFilterIndicator(true));
+    window.addEventListener("resize", () => updateFilterIndicator(true), { passive: true });
+  }
 
   const CHAT_ENDPOINT = "https://taste-of-tibet-ai.ishantaggarwall931.workers.dev/chat";
 
@@ -586,6 +613,10 @@
     if (!activeSheet) return;
     const closing = activeSheet;
     activeSheet = null;
+    closing.classList.remove("is-dragging");
+    sheetBackdrop.classList.remove("is-dragging");
+    closing.style.transform = "";
+    sheetBackdrop.style.opacity = "";
     sheetBackdrop.classList.remove("is-open");
     closing.classList.remove("is-open");
     document.body.classList.remove("sheet-open");
@@ -593,7 +624,105 @@
       closing.hidden = true;
       sheetBackdrop.hidden = true;
       if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
-    }, 280);
+    }, 230);
+  }
+
+  // Real iOS-style Swipe-to-Dismiss with rubber-band damping & velocity flick
+  function attachSheetSwipe(sheetEl) {
+    if (!sheetEl || prefersReducedMotion) return;
+    let dragging = false;
+    let activePointerId = null;
+    let startY = 0;
+    let startTime = 0;
+    let currentDelta = 0;
+
+    const getBasePrefix = () => (window.innerWidth >= 640 ? "translate3d(-50%, " : "translate3d(0, ");
+
+    sheetEl.addEventListener("pointerdown", (e) => {
+      if (dragging || !sheetEl.classList.contains("is-open")) return;
+      if (e.target.closest("button, input, textarea, a, .chat-messages")) return;
+      const rect = sheetEl.getBoundingClientRect();
+      // Only grab from top handle zone or when scrolled to very top
+      if (e.clientY - rect.top > 72 && sheetEl.scrollTop > 0) return;
+      dragging = true;
+      activePointerId = e.pointerId;
+      startY = e.clientY;
+      startTime = performance.now();
+      currentDelta = 0;
+      sheetEl.classList.add("is-dragging");
+      sheetBackdrop.classList.add("is-dragging");
+      if (typeof sheetEl.setPointerCapture === "function") {
+        try { sheetEl.setPointerCapture(e.pointerId); } catch {}
+      }
+    });
+
+    sheetEl.addEventListener("pointermove", (e) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      const raw = e.clientY - startY;
+      // Rubber-band damping when pulling upward past the top boundary
+      currentDelta = raw < 0 ? raw * 0.22 : raw;
+      const prefix = getBasePrefix();
+      sheetEl.style.transform = `${prefix}${currentDelta.toFixed(1)}px, 0)`;
+      if (currentDelta > 0) {
+        const fade = Math.max(0.18, 1 - currentDelta / 420);
+        sheetBackdrop.style.opacity = fade.toFixed(3);
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      dragging = false;
+      activePointerId = null;
+      sheetEl.classList.remove("is-dragging");
+      sheetBackdrop.classList.remove("is-dragging");
+      const elapsed = Math.max(1, performance.now() - startTime);
+      const velocity = currentDelta / elapsed; // px/ms
+      if (currentDelta > 105 || velocity > 0.45) {
+        closeSheet();
+      } else {
+        sheetEl.style.transform = "";
+        sheetBackdrop.style.opacity = "";
+      }
+    };
+
+    sheetEl.addEventListener("pointerup", endDrag);
+    sheetEl.addEventListener("pointercancel", endDrag);
+  }
+  attachSheetSwipe(productSheet);
+  attachSheetSwipe(chatSheet);
+
+  // iOS Notification-style swipe UP to dismiss Tibet Fact banner
+  if (factBanner && !prefersReducedMotion) {
+    let fDragging = false;
+    let fStartY = 0;
+    let fStartTime = 0;
+    let fDelta = 0;
+    factBanner.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || factBanner.hidden) return;
+      fDragging = true;
+      fStartY = e.clientY;
+      fStartTime = performance.now();
+      fDelta = 0;
+      factBanner.style.transition = "none";
+    });
+    factBanner.addEventListener("pointermove", (e) => {
+      if (!fDragging) return;
+      const raw = e.clientY - fStartY;
+      fDelta = raw > 0 ? raw * 0.2 : raw;
+      factBanner.style.transform = `translate3d(-50%, ${fDelta.toFixed(1)}px, 0) scale(1)`;
+    });
+    const endFactDrag = () => {
+      if (!fDragging) return;
+      fDragging = false;
+      factBanner.style.transition = "";
+      const velocity = Math.abs(fDelta) / Math.max(1, performance.now() - fStartTime);
+      if (fDelta < -36 || (fDelta < -12 && velocity > 0.25)) {
+        hideFactBanner();
+      }
+      factBanner.style.transform = "";
+    };
+    factBanner.addEventListener("pointerup", endFactDrag);
+    factBanner.addEventListener("pointercancel", endFactDrag);
   }
 
   function openProductQuickView(id) {
@@ -816,6 +945,7 @@
         p.classList.toggle("is-active", active);
         p.setAttribute("aria-selected", String(active));
       });
+      updateFilterIndicator(false);
       renderProducts(true);
       const menuEl = document.getElementById("menu");
       if (menuEl && menuEl.getBoundingClientRect().top < -40) {
