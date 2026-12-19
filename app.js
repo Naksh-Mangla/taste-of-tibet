@@ -174,10 +174,12 @@
   const scrollRingLabel = document.getElementById("scrollRingLabel");
   const RING_CIRCUMFERENCE = 2 * Math.PI * 22; // matches r="22" in SVG
   const heroInner = document.querySelector(".hero-inner");
+  const heroSun = document.getElementById("heroSun");
   const brandKnot = document.querySelector(".brand-mark");
   const mountainFar = document.querySelector(".mountain-far");
   const mountainMid = document.querySelector(".mountain-mid");
   const mountainNear = document.querySelector(".mountain-near");
+  const revealEls = Array.from(document.querySelectorAll(".scroll-reveal"));
   const scrubSection = document.getElementById("story-beat");
   const scrubWords = Array.from(document.querySelectorAll("#scrubStatement .sw"));
   const scrubTrackFill = document.getElementById("scrubTrackFill");
@@ -384,6 +386,10 @@
       if (mountainFar) mountainFar.style.transform = `translate3d(0, ${Math.round(scrollY * 0.18)}px, 0)`;
       if (mountainMid) mountainMid.style.transform = `translate3d(0, ${Math.round(scrollY * 0.10)}px, 0)`;
       if (mountainNear) mountainNear.style.transform = `translate3d(0, ${Math.round(scrollY * -0.04)}px, 0)`;
+      if (heroSun) {
+        heroSun.style.transform = `translate3d(0, ${Math.round(scrollY * 0.28)}px, 0) scale(${(1 - heroRatio * 0.12).toFixed(3)})`;
+        heroSun.style.opacity = Math.max(0.15, 1 - heroRatio * 0.72).toFixed(3);
+      }
     }
 
     // 3. Pinned word-by-word scrub beats (Story Beat 1 + Story Beat 2)
@@ -680,6 +686,58 @@
   }
 
   // ------------------------------------------------------------------------
+  // Fun Micro-Animations: Spark Burst, Tap Ripple & Section Reveals
+  // ------------------------------------------------------------------------
+  const SPARK_COLORS = ["#f7b955", "#821818", "#236196", "#246141", "#f7e2a8"];
+
+  function spawnSparkBurst(sourceEl) {
+    if (prefersReducedMotion || !sourceEl) return;
+    const rect = sourceEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const count = 12;
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement("span");
+      dot.className = "spark-burst";
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const dist = 36 + Math.random() * 44;
+      dot.style.left = `${cx}px`;
+      dot.style.top = `${cy}px`;
+      dot.style.background = SPARK_COLORS[i % SPARK_COLORS.length];
+      dot.style.setProperty("--dx", `${Math.round(Math.cos(angle) * dist)}px`);
+      dot.style.setProperty("--dy", `${Math.round(Math.sin(angle) * dist)}px`);
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 800);
+    }
+  }
+
+  function spawnTapRipple(x, y) {
+    if (prefersReducedMotion) return;
+    const ring = document.createElement("span");
+    ring.className = "tap-ripple";
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 500);
+  }
+
+  if (revealEls.length) {
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      revealEls.forEach(el => el.classList.add("is-revealed"));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
+      revealEls.forEach(el => io.observe(el));
+    }
+  }
+
+  // ------------------------------------------------------------------------
   // Event Wiring
   // ------------------------------------------------------------------------
   filterPills.forEach(pill => {
@@ -730,8 +788,12 @@
   });
 
   if (factCountChip && FACTS.length) factCountChip.textContent = String(FACTS.length);
-  if (openFactBtn) openFactBtn.addEventListener("click", showRandomFactBanner);
-  if (epilogueFactBtn) epilogueFactBtn.addEventListener("click", showRandomFactBanner);
+  if (openFactBtn) openFactBtn.addEventListener("click", () => { spawnSparkBurst(openFactBtn); showRandomFactBanner(); });
+  if (epilogueFactBtn) epilogueFactBtn.addEventListener("click", () => { spawnSparkBurst(epilogueFactBtn); showRandomFactBanner(); });
+  document.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest(".btn, .filter-pill, .fact-trigger, .ai-fab, .chat-chip, .scroll-ring-btn");
+    if (btn) spawnTapRipple(e.clientX, e.clientY);
+  }, { passive: true });
   if (closeFactBannerBtn) closeFactBannerBtn.addEventListener("click", hideFactBanner);
   if (scrollRingBtn) {
     scrollRingBtn.addEventListener("click", () => {
