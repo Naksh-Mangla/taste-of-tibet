@@ -43,6 +43,8 @@ RULES:
 - Never ask for personal information (name, phone, school, etc.).`;
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const NVIDIA_MODEL = "meta/llama-3.1-8b-instruct";
+const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 const ALLOWED_PRICES = new Set(["40", "50", "60", "70", "80", "90", "100", "110", "120", "150"]);
 
 // Guardrail: strip any ₹ amount that is not a real menu/game price.
@@ -83,6 +85,42 @@ function rateLimited(request) {
   return list.length > RATE_LIMIT;
 }
 
+async function runCloudflareAI(env, chatMessages) {
+  if (!env.AI) throw new Error("Cloudflare AI binding not configured");
+  const result = await env.AI.run(MODEL, {
+    messages: chatMessages,
+    max_tokens: 220,
+    temperature: 0.3,
+  });
+  const reply = guardPrices((result?.response || "").trim());
+  if (!reply) throw new Error("Empty Cloudflare AI response");
+  return reply;
+}
+
+async function runNvidiaNIM(env, chatMessages) {
+  if (!env.NVIDIA_API_KEY) throw new Error("NVIDIA_API_KEY secret not configured");
+  const res = await fetch(NVIDIA_URL, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.NVIDIA_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: NVIDIA_MODEL,
+      messages: chatMessages,
+      max_tokens: 220,
+      temperature: 0.3,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`NVIDIA NIM HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const reply = guardPrices((data?.choices?.[0]?.message?.content || "").trim());
+  if (!reply) throw new Error("Empty NVIDIA NIM response");
+  return reply;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -99,8 +137,8 @@ export default {
     if (request.method !== "POST") {
       return jsonResponse(request, { error: "Method not allowed" }, 405);
     }
-    if (!env.AI) {
-      return jsonResponse(request, { error: "AI binding not configured" }, 500);
+    if (!env.AI && !env.NVIDIA_API_KEY) {
+      return jsonResponse(request, { error: "AI backend not configured" }, 500);
     }
     if (rateLimited(request)) {
       return jsonResponse(request, { error: "Too many messages — please wait a minute." }, 429);
@@ -123,17 +161,22 @@ export default {
       return jsonResponse(request, { error: "No user message" }, 400);
     }
 
+    const chatMessages = [{ role: "system", content: SYSTEM_PROMPT }, ...messages];
+
+    // 1. Primary: Cloudflare Workers AI
     try {
-      const result = await env.AI.run(MODEL, {
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: 220,
-        temperature: 0.3,
-      });
-      const reply = guardPrices((result?.response || "").trim());
-      if (!reply) throw new Error("Empty AI response");
-      return jsonResponse(request, { reply });
-    } catch (err) {
-      console.error("AI run failed:", err);
+      const reply = await runCloudflareAI(env, chatMessages);
+      return jsonResponse(request, { reply, provider: "cloudflare" });
+    } catch (cfErr) {
+      console.warn("Cloudflare AI failed, trying NVIDIA NIM fallback:", cfErr.message);
+    }
+
+    // 2. Secondary fallback: NVIDIA NIM
+    try {
+      const reply = await runNvidiaNIM(env, chatMessages);
+      return jsonResponse(request, { reply, provider: "nvidia" });
+    } catch (nvErr) {
+      console.error("NVIDIA NIM fallback failed:", nvErr.message);
       return jsonResponse(request, { error: "AI is busy right now — please try again in a moment." }, 502);
     }
   },
