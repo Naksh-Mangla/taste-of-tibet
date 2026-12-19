@@ -62,13 +62,12 @@ const MAX_MESSAGES = 10;
 const MAX_CHARS = 500;
 const MAX_BODY_BYTES = 8192;
 const UPSTREAM_TIMEOUT_MS = 12_000;
-const RATE_LIMIT = 10; // requests per minute per IP (best-effort, per isolate)
+const RATE_LIMIT = 10; // fallback per-minute cap per IP if binding unavailable
+const MAX_HIT_KEYS = 500;
 const hits = new Map();
 
 const ALLOWED_ORIGINS = new Set([
   "https://taste-of-tibet.pages.dev",
-  "http://localhost:8091",
-  "http://127.0.0.1:8091",
 ]);
 
 function isAllowedOrigin(origin) {
@@ -118,9 +117,20 @@ async function fetchWithTimeout(url, options) {
   }
 }
 
-function rateLimited(request) {
+async function isRateLimited(request, env) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (env.CHAT_RATE_LIMITER && typeof env.CHAT_RATE_LIMITER.limit === "function") {
+    const { success } = await env.CHAT_RATE_LIMITER.limit({ key: ip });
+    return !success;
+  }
   const now = Date.now();
+  if (hits.size > MAX_HIT_KEYS) {
+    for (const [k, times] of hits) {
+      const fresh = times.filter((t) => now - t < 60_000);
+      if (fresh.length === 0) hits.delete(k);
+      else hits.set(k, fresh);
+    }
+  }
   const list = (hits.get(ip) || []).filter((t) => now - t < 60_000);
   list.push(now);
   hits.set(ip, list);
@@ -169,9 +179,12 @@ async function runGemini(env, userMessages) {
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }],
   }));
-  const res = await fetchWithTimeout(`${GEMINI_URL}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
+  const res = await fetchWithTimeout(GEMINI_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": env.GEMINI_API_KEY,
+    },
     body: JSON.stringify({
       system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
       contents,
@@ -202,7 +215,7 @@ export default {
       return jsonResponse(request, { error: "Origin not allowed" }, 403);
     }
     if (request.method === "GET") {
-      return jsonResponse(request, { ok: true, service: "taste-of-tibet-ai" });
+      return jsonResponse(request, { ok: true });
     }
     if (url.pathname !== "/chat") {
       return jsonResponse(request, { error: "Not found" }, 404);
@@ -210,10 +223,14 @@ export default {
     if (request.method !== "POST") {
       return jsonResponse(request, { error: "Method not allowed" }, 405);
     }
+    const contentType = (request.headers.get("content-type") || "").toLowerCase();
+    if (!contentType.includes("application/json")) {
+      return jsonResponse(request, { error: "JSON required" }, 415);
+    }
     if (!env.AI && !env.NVIDIA_API_KEY && !env.GEMINI_API_KEY) {
       return jsonResponse(request, { error: "AI backend not configured" }, 500);
     }
-    if (rateLimited(request)) {
+    if (await isRateLimited(request, env)) {
       return jsonResponse(request, { error: "Too many messages — please wait a minute." }, 429);
     }
 
@@ -258,7 +275,7 @@ export default {
     // 1. Primary: Cloudflare Workers AI
     try {
       const reply = await runCloudflareAI(env, chatMessages);
-      return jsonResponse(request, { reply, provider: "cloudflare" });
+      return jsonResponse(request, { reply });
     } catch (cfErr) {
       console.warn("Cloudflare AI failed, trying NVIDIA NIM fallback:", cfErr.message);
     }
@@ -266,7 +283,7 @@ export default {
     // 2. Secondary fallback: NVIDIA NIM
     try {
       const reply = await runNvidiaNIM(env, chatMessages);
-      return jsonResponse(request, { reply, provider: "nvidia" });
+      return jsonResponse(request, { reply });
     } catch (nvErr) {
       console.warn("NVIDIA NIM failed, trying Gemini fallback:", nvErr.message);
     }
@@ -274,7 +291,7 @@ export default {
     // 3. Third fallback: Gemini 3.5 Flash Lite
     try {
       const reply = await runGemini(env, messages);
-      return jsonResponse(request, { reply, provider: "gemini" });
+      return jsonResponse(request, { reply });
     } catch (gmErr) {
       console.error("Gemini fallback failed:", gmErr.message);
       return jsonResponse(request, { error: "AI is busy right now — please try again in a moment." }, 502);

@@ -1473,6 +1473,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .epilogue-lead { margin: 0; font-size: 0.98rem; color: rgba(248, 239, 224, 0.86); max-width: 48ch; }
 .epilogue-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
 .footer-note { margin: 14px 0 0; font-size: 0.76rem; color: rgba(248, 239, 224, 0.65); }
+.footer-credit { margin-top: 6px; font-weight: 700; color: rgba(247, 226, 168, 0.92); }
 .version-pill {
   display: inline-flex;
   align-items: center;
@@ -1785,6 +1786,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+.chat-privacy-note {
+  margin: -2px 2px 0;
+  font-size: 0.69rem;
+  line-height: 1.3;
+  color: var(--ink-muted);
+  text-align: center;
 }
 .chat-input {
   flex: 1;
