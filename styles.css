@@ -226,11 +226,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    ========================================================================== */
 .fact-banner {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top, 0px));
+  top: calc(10px + env(safe-area-inset-top, 0px));
   left: 50%;
   z-index: 120;
-  width: min(460px, calc(100% - 24px));
-  padding: 13px 15px 15px;
+  width: min(440px, calc(100% - 20px));
+  padding: 10px 14px 13px;
   border-radius: 18px;
   background: var(--maroon-deep);
   color: #fffaf0;
@@ -518,14 +518,14 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 .hero-seq {
   opacity: 0;
-  transform: translateY(18px);
-  animation: story-rise 680ms var(--ease-drawer) forwards;
+  transform: translateY(14px);
+  animation: story-rise 440ms var(--ease-drawer) forwards;
 }
-.seq-1 { animation-delay: 60ms; }
-.seq-2 { animation-delay: 170ms; }
-.seq-3 { animation-delay: 290ms; }
-.seq-4 { animation-delay: 420ms; }
-.seq-5 { animation-delay: 540ms; }
+.seq-1 { animation-delay: 0ms; }
+.seq-2 { animation-delay: 60ms; }
+.seq-3 { animation-delay: 120ms; }
+.seq-4 { animation-delay: 180ms; }
+.seq-5 { animation-delay: 240ms; }
 @keyframes story-rise { to { opacity: 1; transform: translateY(0); } }
 
 /* Wide editorial headline: strictly 2 lines on desktop */
@@ -670,7 +670,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   border-color: rgba(130, 24, 24, 0.28);
   background: rgba(255, 253, 248, 0.9);
   box-shadow: 0 4px 0 rgba(130, 24, 24, 0.14), 0 12px 26px rgba(52, 16, 12, 0.1);
-  animation: story-rise 680ms var(--ease-drawer) 540ms forwards, stats-float 5.2s ease-in-out 1.25s infinite;
+  animation: story-rise 440ms var(--ease-drawer) 240ms forwards, stats-float 5.2s ease-in-out 0.72s infinite;
 }
 @media (min-width: 768px) {
   .stats-shell { max-width: 420px; }
@@ -823,6 +823,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background: var(--bg-warm);
   position: relative;
   min-height: 150dvh; /* Thumb-friendly scroll runway on mobile */
+  scroll-margin-top: 74px;
 }
 
 .story-scrub-sticky {
@@ -883,7 +884,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 4.4vw, 3.25rem);
   font-weight: 600;
-  line-height: 1.42;
+  line-height: 1.54;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -955,6 +956,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .menu-deck-section {
   background: var(--bg-paper);
   padding-block: 68px 88px;
+  scroll-margin-top: 74px;
 }
 
 @media (min-width: 960px) {
@@ -1318,6 +1320,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .games-stack-section {
   background: var(--bg-paper);
   padding-block: 72px 104px;
+  scroll-margin-top: 74px;
 }
 
 @media (min-width: 960px) {
@@ -1655,8 +1658,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 7px;
 }
-.chat-close-btn {
+.chat-head-actions .chat-close-btn {
   position: static;
+  top: auto;
+  right: auto;
 }
 .chat-icon-btn {
   width: 36px;
@@ -1668,9 +1673,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   color: var(--ink-muted);
   display: grid;
   place-items: center;
-  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out), color 140ms var(--ease-out);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
 }
-.chat-icon-btn:active { transform: translateY(1.5px) rotate(-25deg); box-shadow: none; }
+.chat-icon-btn:active { transform: scale(0.92) rotate(-25deg); box-shadow: none; }
 @media (hover: hover) and (pointer: fine) {
   .chat-icon-btn:hover { color: var(--maroon-deep); }
 }
@@ -1990,7 +1995,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   display: grid; place-items: center; color: var(--ink);
   transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out);
 }
-.sheet-close:active { transform: translateY(1.5px); box-shadow: none; }
+.sheet-close:active { transform: scale(0.92); box-shadow: none; }
 .sheet-content { padding-top: 28px; }
 @media (min-width: 640px) {
   .sheet-content { padding-top: 24px; }

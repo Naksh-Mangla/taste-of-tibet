@@ -62,7 +62,7 @@ function guardPrices(text) {
 const MAX_MESSAGES = 10;
 const MAX_CHARS = 500;
 const MAX_BODY_BYTES = 8192;
-const UPSTREAM_TIMEOUT_MS = 12_000;
+const UPSTREAM_TIMEOUT_MS = 6_000;
 const RATE_LIMIT = 10; // fallback per-minute cap per IP if binding unavailable
 const MAX_HIT_KEYS = 500;
 const hits = new Map();

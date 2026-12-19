@@ -184,6 +184,10 @@
     filterBar.insertBefore(filterIndicator, filterBar.firstChild);
     filterBar.classList.add("has-indicator");
     requestAnimationFrame(() => updateFilterIndicator(true));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => updateFilterIndicator(true));
+    }
+    window.addEventListener("load", () => updateFilterIndicator(true), { once: true });
     window.addEventListener("resize", () => updateFilterIndicator(true), { passive: true });
   }
 
@@ -258,6 +262,7 @@
   let activeFilter = "all";
   let lastFocused = null;
   let activeSheet = null;
+  let sheetCloseTimer = null;
   let renderedSlots = [];
   let renderedShells = [];
   let renderedPhotos = [];
@@ -596,8 +601,16 @@
   // Item Details Bottom Sheet
   // ------------------------------------------------------------------------
   function openSheet(el) {
+    if (sheetCloseTimer) { clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
+    if (activeSheet && activeSheet !== el) {
+      activeSheet.classList.remove("is-open", "is-dragging");
+      activeSheet.style.transform = "";
+      activeSheet.hidden = true;
+    }
     lastFocused = document.activeElement;
     activeSheet = el;
+    el.style.transform = "";
+    sheetBackdrop.style.opacity = "";
     document.body.classList.add("sheet-open");
     sheetBackdrop.hidden = false;
     el.hidden = false;
@@ -611,6 +624,7 @@
 
   function closeSheet() {
     if (!activeSheet) return;
+    if (sheetCloseTimer) { clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
     const closing = activeSheet;
     activeSheet = null;
     closing.classList.remove("is-dragging");
@@ -620,11 +634,14 @@
     sheetBackdrop.classList.remove("is-open");
     closing.classList.remove("is-open");
     document.body.classList.remove("sheet-open");
-    setTimeout(() => {
+    sheetCloseTimer = setTimeout(() => {
+      sheetCloseTimer = null;
       closing.hidden = true;
-      sheetBackdrop.hidden = true;
-      if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
-    }, 230);
+      if (!activeSheet) {
+        sheetBackdrop.hidden = true;
+        if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+      }
+    }, 240);
   }
 
   // Real iOS-style Swipe-to-Dismiss with rubber-band damping & velocity flick
@@ -694,26 +711,32 @@
   // iOS Notification-style swipe UP to dismiss Tibet Fact banner
   if (factBanner && !prefersReducedMotion) {
     let fDragging = false;
+    let fPointerId = null;
     let fStartY = 0;
     let fStartTime = 0;
     let fDelta = 0;
     factBanner.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button") || factBanner.hidden) return;
+      if (fDragging || e.target.closest("button") || factBanner.hidden) return;
       fDragging = true;
+      fPointerId = e.pointerId;
       fStartY = e.clientY;
       fStartTime = performance.now();
       fDelta = 0;
       factBanner.style.transition = "none";
+      if (typeof factBanner.setPointerCapture === "function") {
+        try { factBanner.setPointerCapture(e.pointerId); } catch {}
+      }
     });
     factBanner.addEventListener("pointermove", (e) => {
-      if (!fDragging) return;
+      if (!fDragging || e.pointerId !== fPointerId) return;
       const raw = e.clientY - fStartY;
       fDelta = raw > 0 ? raw * 0.2 : raw;
       factBanner.style.transform = `translate3d(-50%, ${fDelta.toFixed(1)}px, 0) scale(1)`;
     });
-    const endFactDrag = () => {
-      if (!fDragging) return;
+    const endFactDrag = (e) => {
+      if (!fDragging || e.pointerId !== fPointerId) return;
       fDragging = false;
+      fPointerId = null;
       factBanner.style.transition = "";
       const velocity = Math.abs(fDelta) / Math.max(1, performance.now() - fStartTime);
       if (fDelta < -36 || (fDelta < -12 && velocity > 0.25)) {
@@ -837,7 +860,9 @@
     }
     openSheet(chatSheet);
     if (chatInput) {
-      setTimeout(() => chatInput.focus(), 180);
+      setTimeout(() => {
+        if (activeSheet === chatSheet && chatInput) chatInput.focus();
+      }, 180);
     }
   }
 
