@@ -327,20 +327,28 @@
     }
     if (menuDeckStatus) {
       menuDeckStatus.textContent = `Card 01 of ${padTwo(total)}`;
+      lastDeckStatus = menuDeckStatus.textContent;
     }
-    requestAnimationFrame(updateScrollChoreography);
+    lastActiveCardIdx = -1;
+    requestAnimationFrame(() => {
+      refreshScrollMetrics();
+      updateScrollChoreography();
+    });
   }
 
-  // Reusable pinned word-by-word scrubbing helper
-  function updateScrubBeat(section, words, trackFill, knotEl, vh) {
-    if (!section || !words.length) return;
-    const rect = section.getBoundingClientRect();
+  // Reusable pinned word-by-word scrubbing writer (rect already read in batch pass)
+  function applyScrubBeat(rect, words, trackFill, knotEl, vh, prevLit) {
+    if (!rect || !words.length) return prevLit;
     const travel = Math.max(1, rect.height - vh);
     const progress = (-rect.top + vh * 0.16) / (travel + vh * 0.16);
     const clamped = Math.min(1, Math.max(0, progress));
     const litCount = Math.round(clamped * words.length);
-    for (let i = 0; i < words.length; i++) {
-      words[i].classList.toggle("is-lit", i < litCount);
+    if (litCount !== prevLit) {
+      const lo = Math.min(prevLit < 0 ? 0 : prevLit, litCount);
+      const hi = Math.max(prevLit < 0 ? words.length : prevLit, litCount);
+      for (let i = lo; i < hi; i++) {
+        words[i].classList.toggle("is-lit", i < litCount);
+      }
     }
     if (trackFill) {
       trackFill.style.transform = `scaleX(${clamped.toFixed(3)})`;
@@ -350,34 +358,67 @@
       const pop = 0.88 + Math.sin(clamped * Math.PI) * 0.16;
       knotEl.style.transform = `rotate(${deg}deg) scale(${pop.toFixed(3)})`;
     }
+    return litCount;
   }
 
   // ------------------------------------------------------------------------
-  // Unified 60fps rAF Scroll Choreography Engine
+  // Unified 60fps rAF Scroll Choreography Engine (batched READ -> WRITE)
   // ------------------------------------------------------------------------
   let ticking = false;
+  let cachedVh = window.innerHeight || 800;
+  let cachedDocHeight = 1;
+  let lastPct = -1;
+  let lastComplete = false;
+  let lastBeat1Lit = -1;
+  let lastBeat2Lit = -1;
+  let lastEpilogueLit = -1;
+  let lastDeckStatus = "";
+  let lastActiveCardIdx = -1;
+
+  function refreshScrollMetrics() {
+    cachedVh = window.innerHeight || 800;
+    cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - cachedVh);
+  }
 
   function updateScrollChoreography() {
     ticking = false;
-    const vh = window.innerHeight || 800;
+    const vh = cachedVh;
     const scrollY = window.scrollY || window.pageYOffset || 0;
-    const docHeight = Math.max(1, document.documentElement.scrollHeight - vh);
-    const totalRatio = Math.min(1, Math.max(0, scrollY / docHeight));
+    const totalRatio = Math.min(1, Math.max(0, scrollY / cachedDocHeight));
 
-    // 1. Top 4px progress ribbon (JS fallback if CSS scroll-timeline unavailable) + circular % ring
+    // ---- READ PHASE: collect all layout rects once (prevents layout thrashing) ----
+    const beat1Rect = !prefersReducedMotion && scrubSection ? scrubSection.getBoundingClientRect() : null;
+    const beat2Rect = !prefersReducedMotion && gamesScrubSection ? gamesScrubSection.getBoundingClientRect() : null;
+    const deckCount = renderedSlots.length;
+    const deckTops = !prefersReducedMotion && deckCount > 0 ? new Array(deckCount) : null;
+    if (deckTops) {
+      for (let i = 0; i < deckCount; i++) {
+        deckTops[i] = renderedSlots[i].getBoundingClientRect().top;
+      }
+    }
+    const hasStack = !prefersReducedMotion && stackSlots.length >= 2 && stackCards.length >= 2;
+    const stackTops = hasStack ? stackSlots.map(s => s.getBoundingClientRect().top) : null;
+    const epilogueRect = !prefersReducedMotion && epilogueSection ? epilogueSection.getBoundingClientRect() : null;
+
+    // ---- WRITE PHASE: apply GPU-only transforms & minimal dirty-checked DOM updates ----
     if (storyProgressFill && !supportsCssScrollTimeline) {
-      storyProgressFill.style.transform = `scaleX(${totalRatio})`;
+      storyProgressFill.style.transform = `scaleX(${totalRatio.toFixed(4)})`;
     }
     const pct = Math.round(totalRatio * 100);
     if (scrollRingFg) {
       scrollRingFg.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - totalRatio)).toFixed(2);
     }
-    if (scrollRingLabel) {
-      scrollRingLabel.textContent = `${pct}%`;
-    }
-    if (scrollRingBtn) {
-      scrollRingBtn.setAttribute("aria-label", `Scroll progress ${pct}%. Tap to return to top`);
-      scrollRingBtn.classList.toggle("is-complete", pct >= 98);
+    if (pct !== lastPct) {
+      lastPct = pct;
+      if (scrollRingLabel) scrollRingLabel.textContent = `${pct}%`;
+      if (scrollRingBtn) {
+        scrollRingBtn.setAttribute("aria-label", `Scroll progress ${pct}%. Tap to return to top`);
+        const isDone = pct >= 98;
+        if (isDone !== lastComplete) {
+          lastComplete = isDone;
+          scrollRingBtn.classList.toggle("is-complete", isDone);
+        }
+      }
     }
 
     if (prefersReducedMotion) return;
@@ -403,24 +444,26 @@
       }
     }
 
-    // 3. Pinned word-by-word scrub beats (Story Beat 1 + Story Beat 2)
-    updateScrubBeat(scrubSection, scrubWords, scrubTrackFill, storyBeatKnot, vh);
-    updateScrubBeat(gamesScrubSection, gamesScrubWords, gamesScrubTrackFill, gamesBeatKnot, vh);
+    // 3. Pinned word-by-word scrub beats (skip updates when far off-screen)
+    if (beat1Rect && beat1Rect.bottom > -vh * 0.5 && beat1Rect.top < vh * 1.5) {
+      lastBeat1Lit = applyScrubBeat(beat1Rect, scrubWords, scrubTrackFill, storyBeatKnot, vh, lastBeat1Lit);
+    }
+    if (beat2Rect && beat2Rect.bottom > -vh * 0.5 && beat2Rect.top < vh * 1.5) {
+      lastBeat2Lit = applyScrubBeat(beat2Rect, gamesScrubWords, gamesScrubTrackFill, gamesBeatKnot, vh, lastBeat2Lit);
+    }
 
     // 4. Sticky stacked Menu Deck with fanned depth, subtle landing tilt & photo parallax
-    const deckCount = renderedSlots.length;
-    if (deckCount > 0) {
+    if (deckTops) {
       const overlapArr = new Array(deckCount).fill(0);
       let activeCardIdx = 0;
 
       for (let i = 0; i < deckCount; i++) {
-        const slotTop = renderedSlots[i].getBoundingClientRect().top;
+        const slotTop = deckTops[i];
         if (i >= 1) {
           const ov = Math.min(1, Math.max(0, (vh * 0.88 - slotTop) / (vh * 0.62)));
           overlapArr[i] = ov;
           if (ov >= 0.45) activeCardIdx = i;
         }
-        // Subtle vertical photo parallax inside each card frame
         const img = renderedPhotos[i];
         if (img && slotTop > -vh && slotTop < vh * 1.2) {
           const pNorm = Math.min(1, Math.max(-1, (slotTop - vh * 0.15) / vh));
@@ -436,59 +479,69 @@
         const cappedDepth = Math.min(depth, 2.5);
         const scale = 1 - cappedDepth * 0.042;
         const shiftY = -cappedDepth * 9;
-        // Very subtle card-table tilt as cards settle behind or arrive from below
         const arriveTilt = i >= 1 ? (1 - overlapArr[i]) * (i % 2 === 0 ? -1.1 : 1.1) : 0;
         const backTilt = cappedDepth > 0.05 ? (i % 2 === 0 ? -0.9 : 0.9) * Math.min(1, cappedDepth) : 0;
         const tilt = arriveTilt + backTilt;
 
         renderedShells[i].style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
-        renderedShells[i].style.opacity = "1";
-        renderedShells[i].classList.toggle("is-active-card", i === activeCardIdx);
+        if (i === activeCardIdx && activeCardIdx !== lastActiveCardIdx) {
+          if (lastActiveCardIdx >= 0 && renderedShells[lastActiveCardIdx]) {
+            renderedShells[lastActiveCardIdx].classList.remove("is-active-card");
+          }
+          renderedShells[i].classList.add("is-active-card");
+        }
       }
+      lastActiveCardIdx = activeCardIdx;
 
       const deckProg = deckCount === 1 ? 1 : activeCardIdx / (deckCount - 1);
       if (menuTrackFill) {
         menuTrackFill.style.transform = `scaleX(${Math.max(1 / deckCount, deckProg).toFixed(3)})`;
       }
       if (menuDeckStatus) {
-        menuDeckStatus.textContent = `Card ${padTwo(activeCardIdx + 1)} of ${padTwo(deckCount)}`;
+        const nextStatus = `Card ${padTwo(activeCardIdx + 1)} of ${padTwo(deckCount)}`;
+        if (nextStatus !== lastDeckStatus) {
+          lastDeckStatus = nextStatus;
+          menuDeckStatus.textContent = nextStatus;
+        }
       }
     }
 
     // 5. Sticky stacked challenge posters (tilt, depth, photo parallax & staggered rules)
-    if (stackSlots.length >= 2 && stackCards.length >= 2) {
-      const nextRect = stackSlots[1].getBoundingClientRect();
-      const overlap = Math.min(1, Math.max(0, (vh * 0.85 - nextRect.top) / (vh * 0.65)));
+    if (stackTops) {
+      const overlap = Math.min(1, Math.max(0, (vh * 0.85 - stackTops[1]) / (vh * 0.65)));
       const backScale = 1 - overlap * 0.055;
       const backShift = -overlap * 8;
       const backTilt = -overlap * 1.15;
       const frontTilt = (1 - overlap) * 1.15;
       stackCards[0].style.transform = `translate3d(0, ${backShift.toFixed(1)}px, 0) scale(${backScale.toFixed(3)}) rotate(${backTilt.toFixed(2)}deg)`;
-      stackCards[0].style.opacity = "1";
       stackCards[1].style.transform = `rotate(${frontTilt.toFixed(2)}deg)`;
 
-      stackArticles.forEach((article, idx) => {
-        const ar = stackSlots[idx].getBoundingClientRect();
-        article.classList.toggle("is-inview", ar.top < vh * 0.84);
+      for (let idx = 0; idx < stackArticles.length; idx++) {
+        const top = stackTops[idx];
+        stackArticles[idx].classList.toggle("is-inview", top < vh * 0.84);
         const photo = stackPhotos[idx];
-        if (photo && ar.top > -vh && ar.top < vh * 1.2) {
-          const pNorm = Math.min(1, Math.max(-1, (ar.top - vh * 0.12) / vh));
+        if (photo && top > -vh && top < vh * 1.2) {
+          const pNorm = Math.min(1, Math.max(-1, (top - vh * 0.12) / vh));
           photo.style.transform = `translate3d(0, ${(pNorm * 10).toFixed(1)}px, 0) scale(1.06)`;
         }
-      });
+      }
     }
 
     // 6. Epilogue Endless Knot gentle scale & turn + word-by-word scrub title
-    if (epilogueSection) {
-      const er = epilogueSection.getBoundingClientRect();
-      const eProg = Math.min(1, Math.max(0, (vh - er.top) / (vh * 0.72)));
+    if (epilogueRect && epilogueRect.top < vh * 1.1) {
+      const eProg = Math.min(1, Math.max(0, (vh - epilogueRect.top) / (vh * 0.72)));
       if (epilogueKnot) {
         epilogueKnot.style.transform = `scale(${(0.84 + eProg * 0.16).toFixed(3)}) rotate(${Math.round((1 - eProg) * -28)}deg)`;
       }
       if (epilogueWords.length) {
         const lit = Math.round(eProg * epilogueWords.length);
-        for (let i = 0; i < epilogueWords.length; i++) {
-          epilogueWords[i].classList.toggle("is-lit", i < lit);
+        if (lit !== lastEpilogueLit) {
+          const lo = Math.min(lastEpilogueLit < 0 ? 0 : lastEpilogueLit, lit);
+          const hi = Math.max(lastEpilogueLit < 0 ? epilogueWords.length : lastEpilogueLit, lit);
+          for (let i = lo; i < hi; i++) {
+            epilogueWords[i].classList.toggle("is-lit", i < lit);
+          }
+          lastEpilogueLit = lit;
         }
       }
       if (epilogueTrackFill) {
@@ -504,11 +557,13 @@
     }
   }, { passive: true });
   window.addEventListener("resize", () => {
+    refreshScrollMetrics();
     if (!ticking) {
       ticking = true;
       requestAnimationFrame(updateScrollChoreography);
     }
   }, { passive: true });
+  window.addEventListener("load", refreshScrollMetrics, { once: true });
 
   // ------------------------------------------------------------------------
   // Item Details Bottom Sheet
@@ -814,5 +869,6 @@
 
   // Init
   renderProducts(false);
+  refreshScrollMetrics();
   updateScrollChoreography();
 })();

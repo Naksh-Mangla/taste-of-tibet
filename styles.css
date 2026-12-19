@@ -170,14 +170,20 @@ body.sheet-open { overflow: hidden; }
   color: var(--maroon-deep);
 }
 
-/* Fixed subtle paper grain (zero scroll repaint cost) */
+/* Fixed subtle paper grain (isolated on desktop, skipped on mobile for faster rasterizing) */
 .paper-grain {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  contain: strict;
   opacity: 0.028;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (max-width: 819px) {
+  .paper-grain { display: none; }
+  .scroll-ring-btn { -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3); }
+  .island-nav { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 }
 
 main, header, .garland-wrap { position: relative; z-index: 2; }
@@ -704,8 +710,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   animation: sun-breathe 6.5s ease-in-out infinite alternate;
 }
 @keyframes sun-breathe {
-  from { filter: brightness(0.96); }
-  to { filter: brightness(1.08); }
+  from { opacity: 0.88; }
+  to { opacity: 1; }
 }
 
 /* Soft Drifting Himalayan Mist Clouds */
@@ -721,10 +727,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .cloud {
   position: absolute;
-  height: 36px;
+  height: 44px;
   border-radius: 999px;
-  background: rgba(255, 252, 245, 0.62);
-  filter: blur(8px);
+  background: radial-gradient(ellipse at center, rgba(255, 252, 245, 0.72) 0%, rgba(255, 252, 245, 0.34) 48%, rgba(255, 252, 245, 0) 76%);
   will-change: transform;
   animation: cloud-drift 28s linear infinite;
 }
@@ -827,7 +832,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   opacity: 0.15;
   transform: translate3d(0, 11px, 0);
   transition: opacity 220ms var(--ease-out), transform 340ms var(--ease-drawer);
-  will-change: opacity, transform;
 }
 
 .sw.is-lit {
@@ -1056,8 +1060,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: contrast(1.03) saturate(1.04);
-  will-change: transform;
   transform: scale(1.06);
   transition: transform 360ms var(--ease-drawer);
 }
@@ -1307,7 +1309,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  will-change: transform;
   transform: scale(1.05);
 }
 
@@ -1635,17 +1636,24 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   color: var(--ink-muted);
 }
 .chat-online-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #248a52;
-  box-shadow: 0 0 0 0 rgba(36, 138, 82, 0.55);
-  animation: online-dot-ping 2.2s ease-out infinite;
   flex-shrink: 0;
 }
+.chat-online-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(36, 138, 82, 0.55);
+  animation: online-dot-ping 2.2s ease-out infinite;
+}
 @keyframes online-dot-ping {
-  0% { box-shadow: 0 0 0 0 rgba(36, 138, 82, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 6px rgba(36, 138, 82, 0); }
+  0% { transform: scale(1); opacity: 0.85; }
+  70%, 100% { transform: scale(2.5); opacity: 0; }
 }
 
 .chat-messages {
@@ -1894,7 +1902,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   object-fit: cover;
   border-radius: 14px;
   border: 1.5px solid var(--ring-strong);
-  filter: contrast(1.03) saturate(1.04);
   margin-bottom: 14px;
   background: var(--bg-warm);
 }
@@ -2027,7 +2034,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .flag-pennant, .mote, .hero-aura, .hero-sun, .btn-primary::before, .stats-shell, .fete-marquee-track, .menu-deck-shell.is-active-card .deck-media::after, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .ai-fab svg, .ai-fab::after, .chat-online-dot, .chat-sheet.is-open .chat-avatar svg, .chat-sheet.is-open .chat-chip, .typing-dots i, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger, .chat-bubble { animation: none; }
+  .flag-pennant, .mote, .hero-aura, .hero-sun, .btn-primary::before, .stats-shell, .fete-marquee-track, .menu-deck-shell.is-active-card .deck-media::after, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .ai-fab svg, .ai-fab::after, .chat-online-dot::after, .chat-sheet.is-open .chat-avatar svg, .chat-sheet.is-open .chat-chip, .typing-dots i, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger, .chat-bubble { animation: none; }
   .scroll-reveal { opacity: 1; transform: none; }
   .hero-title em::after { animation: none; transform: scaleX(1); }
   .top-progress-fill { animation: none; }
