@@ -427,9 +427,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    ========================================================================== */
 .hero {
   position: relative;
-  padding-block: 34px 168px;
+  padding-block: 16px 142px;
   overflow: hidden;
-  min-height: calc(92dvh - 36px);
+  min-height: calc(100dvh - 102px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -446,18 +446,21 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 7px;
-  margin: 0 0 18px;
-  padding: 6px 15px;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 5px 13px;
   border-radius: var(--r-pill);
   background: var(--bg-card);
   border: 1.5px solid var(--ring-strong);
   box-shadow: 0 2px 0 rgba(130, 24, 24, 0.14), 0 6px 16px rgba(66, 20, 16, 0.08);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--maroon-deep);
+}
+@media (min-width: 768px) {
+  .hero-crest { margin-bottom: 18px; padding: 6px 15px; font-size: 0.72rem; gap: 7px; }
 }
 .crest-gem { color: var(--gold); font-size: 0.62rem; }
 .crest-sep { opacity: 0.45; }
@@ -518,9 +521,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Wide editorial headline: strictly 2 lines on desktop */
 .hero-title {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: clamp(2.05rem, 5.2vw, 4.4rem);
+  font-size: clamp(1.92rem, 5.2vw, 4.4rem);
   font-weight: 700;
   line-height: 1.09;
   letter-spacing: -0.025em;
@@ -554,11 +557,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 .hero-lead {
-  margin: 0 0 26px;
-  font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+  margin: 0 0 18px;
+  font-size: clamp(0.9rem, 2.2vw, 1.08rem);
   color: var(--ink-muted);
   max-width: 50ch;
-  line-height: 1.62;
+  line-height: 1.54;
 }
 .hero-lead strong { color: var(--maroon-deep); font-weight: 700; }
 
@@ -566,8 +569,12 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 28px;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+@media (min-width: 768px) {
+  .hero-lead { margin-bottom: 26px; line-height: 1.62; }
+  .hero-cta { gap: 12px; margin-bottom: 28px; }
 }
 
 .btn {
@@ -650,17 +657,23 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 .stats-shell {
   width: 100%;
-  max-width: 420px;
+  max-width: 390px;
   border-color: rgba(130, 24, 24, 0.28);
-  background: rgba(255, 253, 248, 0.88);
+  background: rgba(255, 253, 248, 0.9);
   box-shadow: 0 4px 0 rgba(130, 24, 24, 0.14), 0 12px 26px rgba(52, 16, 12, 0.1);
-  animation: stats-float 5.2s ease-in-out infinite;
+  animation: story-rise 680ms var(--ease-drawer) 540ms forwards, stats-float 5.2s ease-in-out 1.25s infinite;
+}
+@media (min-width: 768px) {
+  .stats-shell { max-width: 420px; }
 }
 @keyframes stats-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
 }
-.stall-stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; padding: 14px 12px; }
+.stall-stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; padding: 11px 10px; }
+@media (min-width: 768px) {
+  .stall-stats { padding: 14px 12px; }
+}
 .stat-item { padding-inline: 12px; }
 .stat-item + .stat-item { border-left: 1.5px dashed rgba(130, 24, 24, 0.22); }
 .stat-item dt { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-muted); font-weight: 800; }
@@ -707,13 +720,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 .scroll-cue {
-  margin-top: 22px;
+  margin-top: 14px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   text-decoration: none;
-  font-size: 0.7rem; font-weight: 700;
+  font-size: 0.68rem; font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -725,16 +738,19 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hero-sun {
   position: absolute;
   left: 50%;
-  bottom: 104px;
-  width: clamp(150px, 28vw, 250px);
+  bottom: 72px;
+  width: clamp(136px, 26vw, 248px);
   aspect-ratio: 1 / 1;
-  margin-left: calc(clamp(150px, 28vw, 250px) / -2);
+  margin-left: calc(clamp(136px, 26vw, 248px) / -2);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 240, 190, 0.96) 0%, rgba(247, 200, 96, 0.72) 42%, rgba(245, 178, 72, 0.24) 66%, rgba(245, 185, 84, 0) 78%);
   pointer-events: none;
   z-index: 0;
   will-change: transform, opacity;
   animation: sun-breathe 6.5s ease-in-out infinite alternate;
+}
+@media (min-width: 768px) {
+  .hero-sun { bottom: 104px; }
 }
 .hero-sun-ring {
   position: absolute;
@@ -783,12 +799,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mountain-stage {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: clamp(162px, 28vw, 232px);
+  height: clamp(148px, 25vw, 232px);
   pointer-events: none;
   z-index: 2;
   overflow: hidden;
 }
-.mountain-layer { position: absolute; left: -2%; right: -2%; bottom: -4px; width: 104%; height: 100%; will-change: transform; }
+.mountain-layer { position: absolute; left: -2%; right: -2%; bottom: -2px; width: 104%; height: 100%; }
+.mountain-far, .mountain-mid { will-change: transform; }
 
 /* ==========================================================================
    SCRUBBING STORY STATEMENT (Pins & scrubs smoothly on BOTH mobile & desktop)

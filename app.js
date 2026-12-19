@@ -435,12 +435,12 @@
         heroInner.style.transform = `translate3d(0, ${Math.round(heroRatio * -26)}px, 0) scale(${(1 - heroRatio * 0.03).toFixed(3)})`;
         heroInner.style.opacity = (1 - heroRatio * 0.2).toFixed(3);
       }
-      if (mountainFar) mountainFar.style.transform = `translate3d(0, ${Math.round(scrollY * 0.18)}px, 0)`;
-      if (mountainMid) mountainMid.style.transform = `translate3d(0, ${Math.round(scrollY * 0.10)}px, 0)`;
-      if (mountainNear) mountainNear.style.transform = `translate3d(0, ${Math.round(scrollY * -0.04)}px, 0)`;
+      if (mountainFar) mountainFar.style.transform = `translate3d(0, ${Math.round(scrollY * 0.12)}px, 0)`;
+      if (mountainMid) mountainMid.style.transform = `translate3d(0, ${Math.round(scrollY * 0.06)}px, 0)`;
+      if (mountainNear) mountainNear.style.transform = "none";
       if (heroSun) {
-        heroSun.style.transform = `translate3d(0, ${Math.round(scrollY * 0.28)}px, 0) scale(${(1 - heroRatio * 0.12).toFixed(3)})`;
-        heroSun.style.opacity = Math.max(0.15, 1 - heroRatio * 0.72).toFixed(3);
+        heroSun.style.transform = `translate3d(0, ${Math.round(scrollY * 0.16)}px, 0) scale(${(1 - heroRatio * 0.1).toFixed(3)})`;
+        heroSun.style.opacity = Math.max(0.25, 1 - heroRatio * 0.65).toFixed(3);
       }
     }
 
