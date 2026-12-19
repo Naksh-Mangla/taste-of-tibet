@@ -423,27 +423,51 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 /* ==========================================================================
-   OPENING SCENE: Wide 2-3 Line Hero + Scrubbed Parallax Mountains
+   OPENING SCENE: Golden-Hour Himalayan Poster Hero + Snow-Capped Parallax
    ========================================================================== */
 .hero {
   position: relative;
-  padding-block: 44px 128px;
+  padding-block: 34px 168px;
   overflow: hidden;
-  min-height: calc(88dvh - 38px);
+  min-height: calc(92dvh - 36px);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background:
+    radial-gradient(ellipse 92% 54% at 50% 82%, rgba(247, 208, 118, 0.36) 0%, rgba(247, 208, 118, 0.12) 45%, transparent 72%),
+    linear-gradient(180deg, rgba(226, 236, 244, 0.56) 0%, rgba(251, 246, 236, 0.88) 46%, rgba(247, 232, 202, 0.96) 100%);
 }
 @media (min-width: 768px) {
-  .hero { padding-block: 70px 168px; min-height: calc(92dvh - 38px); }
+  .hero { padding-block: 56px 218px; min-height: calc(94dvh - 38px); }
 }
+
+.hero-crest {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 18px;
+  padding: 6px 15px;
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+  border: 1.5px solid var(--ring-strong);
+  box-shadow: 0 2px 0 rgba(130, 24, 24, 0.14), 0 6px 16px rgba(66, 20, 16, 0.08);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--maroon-deep);
+}
+.crest-gem { color: var(--gold); font-size: 0.62rem; }
+.crest-sep { opacity: 0.45; }
 
 .hero-aura {
   position: absolute;
-  top: -70px; left: 50%;
+  top: -60px; left: 50%;
   transform: translateX(-50%);
   width: min(860px, 130vw); height: 480px;
-  background: radial-gradient(ellipse at center, rgba(201, 146, 26, 0.22) 0%, rgba(126, 28, 28, 0.06) 44%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(201, 146, 26, 0.18) 0%, rgba(126, 28, 28, 0.06) 44%, transparent 72%);
   pointer-events: none;
   animation: aura-breathe 9s ease-in-out infinite alternate;
 }
@@ -530,12 +554,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 .hero-lead {
-  margin: 0 0 28px;
+  margin: 0 0 26px;
   font-size: clamp(0.95rem, 2.2vw, 1.08rem);
   color: var(--ink-muted);
-  max-width: 54ch;
+  max-width: 50ch;
   line-height: 1.62;
 }
+.hero-lead strong { color: var(--maroon-deep); font-weight: 700; }
 
 .hero-cta {
   display: flex;
@@ -625,18 +650,21 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 .stats-shell {
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
+  border-color: rgba(130, 24, 24, 0.28);
+  background: rgba(255, 253, 248, 0.88);
+  box-shadow: 0 4px 0 rgba(130, 24, 24, 0.14), 0 12px 26px rgba(52, 16, 12, 0.1);
   animation: stats-float 5.2s ease-in-out infinite;
 }
 @keyframes stats-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
 }
-.stall-stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; padding: 15px 12px; }
-.stat-item { padding-inline: 10px; }
-.stat-item + .stat-item { border-left: 1px solid var(--ring); }
-.stat-item dt { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); font-weight: 700; }
-.stat-item dd { margin: 3px 0 0; font-family: var(--font-display); font-size: clamp(0.96rem, 3vw, 1.15rem); font-weight: 700; color: var(--maroon-deep); }
+.stall-stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; padding: 14px 12px; }
+.stat-item { padding-inline: 12px; }
+.stat-item + .stat-item { border-left: 1.5px dashed rgba(130, 24, 24, 0.22); }
+.stat-item dt { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-muted); font-weight: 800; }
+.stat-item dd { margin: 4px 0 0; font-family: var(--font-display); font-size: clamp(1rem, 3.2vw, 1.2rem); font-weight: 700; color: var(--maroon-deep); }
 
 .fact-trigger {
   margin-top: 16px;
@@ -693,21 +721,31 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .scroll-cue-arrow { font-size: 1rem; animation: cue-bounce 2.2s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 @keyframes cue-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 
-/* Warm Rising Himalayan Sun Disk behind the peaks */
+/* Warm Rising Himalayan Sun Disk with crisp subtle mandala halo */
 .hero-sun {
   position: absolute;
   left: 50%;
-  bottom: 72px;
-  width: clamp(130px, 24vw, 220px);
+  bottom: 104px;
+  width: clamp(150px, 28vw, 250px);
   aspect-ratio: 1 / 1;
-  margin-left: calc(clamp(130px, 24vw, 220px) / -2);
+  margin-left: calc(clamp(150px, 28vw, 250px) / -2);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(247, 210, 122, 0.72) 0%, rgba(245, 185, 84, 0.34) 55%, rgba(245, 185, 84, 0) 76%);
-  box-shadow: 0 0 60px rgba(245, 185, 84, 0.25);
+  background: radial-gradient(circle, rgba(255, 240, 190, 0.96) 0%, rgba(247, 200, 96, 0.72) 42%, rgba(245, 178, 72, 0.24) 66%, rgba(245, 185, 84, 0) 78%);
   pointer-events: none;
   z-index: 0;
   will-change: transform, opacity;
   animation: sun-breathe 6.5s ease-in-out infinite alternate;
+}
+.hero-sun-ring {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(191, 131, 16, 0.28);
+  animation: ring-slow-turn 42s linear infinite;
+}
+@keyframes ring-slow-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 @keyframes sun-breathe {
   from { opacity: 0.88; }
@@ -719,8 +757,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 54px;
-  height: 140px;
+  bottom: 92px;
+  height: 150px;
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
@@ -729,31 +767,28 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   position: absolute;
   height: 44px;
   border-radius: 999px;
-  background: radial-gradient(ellipse at center, rgba(255, 252, 245, 0.72) 0%, rgba(255, 252, 245, 0.34) 48%, rgba(255, 252, 245, 0) 76%);
+  background: radial-gradient(ellipse at center, rgba(255, 252, 245, 0.78) 0%, rgba(255, 252, 245, 0.36) 48%, rgba(255, 252, 245, 0) 76%);
   will-change: transform;
   animation: cloud-drift 28s linear infinite;
 }
 .c1 { width: 170px; top: 18px; left: -180px; animation-duration: 30s; }
-.c2 { width: 220px; top: 56px; left: -240px; animation-duration: 38s; animation-delay: -14s; opacity: 0.5; }
-.c3 { width: 130px; top: 88px; left: -150px; animation-duration: 24s; animation-delay: -8s; opacity: 0.45; }
+.c2 { width: 220px; top: 56px; left: -240px; animation-duration: 38s; animation-delay: -14s; opacity: 0.52; }
+.c3 { width: 130px; top: 88px; left: -150px; animation-duration: 24s; animation-delay: -8s; opacity: 0.48; }
 @keyframes cloud-drift {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(calc(100vw + 340px), 0, 0); }
 }
 
-/* Layered Himalayan Silhouette (scrubbed 1:1 with scroll) */
+/* Illustrated Snow-Capped Himalayan Silhouette (scrubbed 1:1 with scroll) */
 .mountain-stage {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 160px;
+  height: clamp(162px, 28vw, 232px);
   pointer-events: none;
   z-index: 2;
   overflow: hidden;
 }
 .mountain-layer { position: absolute; left: -2%; right: -2%; bottom: -4px; width: 104%; height: 100%; will-change: transform; }
-.mountain-far { fill: rgba(46, 109, 164, 0.12); }
-.mountain-mid { fill: rgba(126, 28, 28, 0.09); }
-.mountain-near { fill: var(--bg-warm); }
 
 /* ==========================================================================
    SCRUBBING STORY STATEMENT (Pins & scrubs smoothly on BOTH mobile & desktop)
@@ -2034,7 +2069,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .flag-pennant, .mote, .hero-aura, .hero-sun, .btn-primary::before, .stats-shell, .fete-marquee-track, .menu-deck-shell.is-active-card .deck-media::after, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .ai-fab svg, .ai-fab::after, .chat-online-dot::after, .chat-sheet.is-open .chat-avatar svg, .chat-sheet.is-open .chat-chip, .typing-dots i, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger, .chat-bubble { animation: none; }
+  .flag-pennant, .mote, .hero-aura, .hero-sun, .hero-sun-ring, .btn-primary::before, .stats-shell, .fete-marquee-track, .menu-deck-shell.is-active-card .deck-media::after, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .ai-fab svg, .ai-fab::after, .chat-online-dot::after, .chat-sheet.is-open .chat-avatar svg, .chat-sheet.is-open .chat-chip, .typing-dots i, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger, .chat-bubble { animation: none; }
   .scroll-reveal { opacity: 1; transform: none; }
   .hero-title em::after { animation: none; transform: scaleX(1); }
   .top-progress-fill { animation: none; }

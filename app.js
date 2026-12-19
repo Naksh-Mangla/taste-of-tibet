@@ -432,8 +432,8 @@
     if (scrollY < vh * 1.25) {
       const heroRatio = Math.min(1, Math.max(0, scrollY / (vh * 0.9)));
       if (heroInner) {
-        heroInner.style.transform = `translate3d(0, ${Math.round(heroRatio * -40)}px, 0) scale(${(1 - heroRatio * 0.04).toFixed(3)})`;
-        heroInner.style.opacity = (1 - heroRatio * 0.38).toFixed(3);
+        heroInner.style.transform = `translate3d(0, ${Math.round(heroRatio * -26)}px, 0) scale(${(1 - heroRatio * 0.03).toFixed(3)})`;
+        heroInner.style.opacity = (1 - heroRatio * 0.2).toFixed(3);
       }
       if (mountainFar) mountainFar.style.transform = `translate3d(0, ${Math.round(scrollY * 0.18)}px, 0)`;
       if (mountainMid) mountainMid.style.transform = `translate3d(0, ${Math.round(scrollY * 0.10)}px, 0)`;

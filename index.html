@@ -136,13 +136,23 @@
       </div>
 
       <div class="container hero-inner">
+        <div class="hero-crest hero-seq seq-1" aria-label="Stall #4, Courtyard Lawn, 10 AM to 4 PM">
+          <span class="crest-gem" aria-hidden="true">◆</span>
+          <span>Stall #4</span>
+          <span class="crest-sep" aria-hidden="true">•</span>
+          <span>Courtyard Lawn</span>
+          <span class="crest-sep" aria-hidden="true">•</span>
+          <span>10 AM – 4 PM</span>
+          <span class="crest-gem" aria-hidden="true">◆</span>
+        </div>
+
         <h1 id="hero-title" class="hero-title">
           <span class="hero-line hero-seq seq-1">Warm flavors &amp; <em>spirited games</em></span>
           <span class="hero-line hero-seq seq-2">from the roof of the world</span>
         </h1>
 
         <p class="hero-lead hero-seq seq-3">
-          Tashi Delek! Welcome to Courtyard Lawn Stall #4 — steaming momos, rich hot chocolate, handmade crafts, and two live challenges with ₹100 cash prizes.
+          Tashi Delek! Steaming momos, rich hot chocolate, handmade crafts, and two live challenges with <strong>₹100 cash prizes</strong>.
         </p>
 
         <div class="hero-cta hero-seq seq-4">
@@ -160,7 +170,7 @@
           </a>
         </div>
 
-        <!-- Double-Bezel 2-Column Stats Strip -->
+        <!-- Crisp Festival Pass Stats Strip (2 columns) -->
         <div class="bezel-shell stats-shell hero-seq seq-5">
           <dl class="bezel-core stall-stats" aria-label="Stall highlights">
             <div class="stat-item">
@@ -187,8 +197,10 @@
         </a>
       </div>
 
-      <!-- Warm rising Himalayan sun disk behind peaks (scrubs with scroll) -->
-      <div class="hero-sun" id="heroSun" aria-hidden="true"></div>
+      <!-- Warm rising Himalayan dawn sun with subtle mandala halo ring -->
+      <div class="hero-sun" id="heroSun" aria-hidden="true">
+        <span class="hero-sun-ring"></span>
+      </div>
 
       <!-- Soft drifting Himalayan mist clouds -->
       <div class="cloud-layer" aria-hidden="true">
@@ -197,16 +209,73 @@
         <span class="cloud c3"></span>
       </div>
 
-      <!-- Layered Himalayan Silhouette (3-speed GPU scroll scrub) -->
+      <!-- Illustrated Snow-Capped Himalayan Range (3-speed GPU scroll scrub) -->
       <div class="mountain-stage" aria-hidden="true">
-        <svg class="mountain-layer mountain-far" viewBox="0 0 1200 180" preserveAspectRatio="none">
-          <path d="M0,180 L0,118 L110,72 L225,112 L365,42 L510,104 L655,28 L805,94 L945,48 L1085,102 L1200,66 L1200,180 Z"/>
+        <svg class="mountain-layer mountain-far" viewBox="0 0 1200 240" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="farRidge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3f6e96" stop-opacity="0.72"/>
+              <stop offset="68%" stop-color="#7fa1bd" stop-opacity="0.46"/>
+              <stop offset="100%" stop-color="#f0e1c6" stop-opacity="0.1"/>
+            </linearGradient>
+            <linearGradient id="snowLit" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fffaf0" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="#f4e0b6" stop-opacity="0.58"/>
+            </linearGradient>
+          </defs>
+          <!-- Main snow-capped Himalayan skyline -->
+          <path fill="url(#farRidge)" d="M0,240 L0,148 L92,102 L168,128 L256,74 L338,118 L428,62 L512,104 L600,26 L692,98 L774,56 L868,112 L958,68 L1048,118 L1132,88 L1200,126 L1200,240 Z"/>
+          <!-- Sunlit snow faces (left slopes) -->
+          <path fill="url(#snowLit)" d="M600,26 L562,64 L579,68 L554,96 L588,82 L598,54 Z"/>
+          <path fill="url(#snowLit)" d="M428,62 L396,94 L413,97 L428,82 Z"/>
+          <path fill="url(#snowLit)" d="M256,74 L228,104 L244,106 L256,92 Z"/>
+          <path fill="url(#snowLit)" d="M774,56 L744,88 L762,90 L774,76 Z"/>
+          <path fill="url(#snowLit)" d="M958,68 L930,98 L946,100 L958,86 Z"/>
+          <!-- Crisp shaded eastern ridge facets -->
+          <path fill="#294e6f" fill-opacity="0.24" d="M600,26 L692,98 L644,126 L608,84 Z"/>
+          <path fill="#294e6f" fill-opacity="0.2" d="M774,56 L868,112 L814,132 L778,86 Z"/>
+          <path fill="#294e6f" fill-opacity="0.18" d="M428,62 L512,104 L468,124 L434,90 Z"/>
+          <path fill="#294e6f" fill-opacity="0.18" d="M256,74 L338,118 L296,132 L262,100 Z"/>
         </svg>
-        <svg class="mountain-layer mountain-mid" viewBox="0 0 1200 180" preserveAspectRatio="none">
-          <path d="M0,180 L0,136 L145,88 L280,134 L445,74 L605,126 L755,68 L915,124 L1065,86 L1200,128 L1200,180 Z"/>
+
+        <svg class="mountain-layer mountain-mid" viewBox="0 0 1200 240" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="midRidge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9e4238" stop-opacity="0.52"/>
+              <stop offset="70%" stop-color="#c48a6b" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#f0e1c6" stop-opacity="0.25"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#midRidge)" d="M0,240 L0,164 L118,122 L242,158 L374,114 L506,154 L636,120 L768,156 L902,118 L1034,152 L1142,126 L1200,148 L1200,240 Z"/>
+          <path fill="none" stroke="#f7e2a8" stroke-opacity="0.55" stroke-width="1.6" d="M0,164 L118,122 L242,158 L374,114 L506,154 L636,120 L768,156 L902,118 L1034,152 L1142,126 L1200,148"/>
         </svg>
-        <svg class="mountain-layer mountain-near" viewBox="0 0 1200 180" preserveAspectRatio="none">
-          <path d="M0,180 L0,152 L190,118 L390,152 L610,108 L840,148 L1045,116 L1200,148 L1200,180 Z"/>
+
+        <svg class="mountain-layer mountain-near" viewBox="0 0 1200 240" preserveAspectRatio="none">
+          <!-- Warm golden valley foreground seamlessly joining #story-beat -->
+          <path fill="#f0e1c6" d="M0,240 L0,192 Q150,152 310,178 Q490,206 680,172 Q860,142 1040,178 Q1135,196 1200,180 L1200,240 Z"/>
+          <path fill="none" stroke="rgba(130, 24, 24, 0.22)" stroke-width="1.6" d="M0,192 Q150,152 310,178 Q490,206 680,172 Q860,142 1040,178 Q1135,196 1200,180"/>
+          <!-- Tiny Tibetan stupa (chorten) silhouette on the left ridge -->
+          <g transform="translate(208, 134)" fill="#821818" opacity="0.72">
+            <rect x="6" y="29" width="22" height="5" rx="1"/>
+            <rect x="9" y="23" width="16" height="6" rx="1" fill="#fffaf0" stroke="#821818" stroke-width="1.2"/>
+            <path d="M11,23 Q17,12 23,23 Z" fill="#fffaf0" stroke="#821818" stroke-width="1.2"/>
+            <rect x="14.5" y="10" width="5" height="4" fill="#c7911c"/>
+            <path d="M17,2 L14,10 L20,10 Z" fill="#821818"/>
+            <circle cx="17" cy="2" r="1.4" fill="#c7911c"/>
+          </g>
+          <!-- Subtle prayer-flag line stretching gently beside the stupa -->
+          <path d="M242,152 Q272,162 302,158" fill="none" stroke="rgba(82, 15, 15, 0.35)" stroke-width="1"/>
+          <rect x="249" y="155" width="5" height="5" fill="#236196" opacity="0.8"/>
+          <rect x="259" y="158" width="5" height="5" fill="#fffdf8" stroke="rgba(66,20,16,0.25)" stroke-width="0.6" opacity="0.9"/>
+          <rect x="269" y="159" width="5" height="5" fill="#821818" opacity="0.85"/>
+          <rect x="279" y="159" width="5" height="5" fill="#246141" opacity="0.85"/>
+          <rect x="289" y="158" width="5" height="5" fill="#d99a18" opacity="0.9"/>
+          <!-- Small Himalayan pine silhouettes on the right shoulder ridge -->
+          <g fill="#246141" opacity="0.58">
+            <path d="M918,162 L911,148 L915,148 L910,136 L918,123 L926,136 L921,148 L925,148 Z"/>
+            <path d="M940,164 L934,152 L937,152 L933,142 L940,131 L947,142 L943,152 L946,152 Z"/>
+            <path d="M958,166 L953,157 L958,148 L963,157 Z"/>
+          </g>
         </svg>
       </div>
     </section>
@@ -513,7 +582,7 @@
         </div>
         <p class="footer-note">Taste of Tibet • School Fete Showcase (sample test data).</p>
         <p class="footer-note footer-credit">Created by NAKSH, 9th Class</p>
-        <p class="version-pill" id="siteVersion">v2.6</p>
+        <p class="version-pill" id="siteVersion">v2.7</p>
       </div>
     </section>
   </main>
