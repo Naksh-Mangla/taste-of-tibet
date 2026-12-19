@@ -78,6 +78,10 @@
       <symbol id="icon-send" viewBox="0 0 24 24">
         <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
+
+      <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -485,7 +489,7 @@
         </div>
         <p class="footer-note">Taste of Tibet • School Fete Showcase (sample test data).</p>
         <p class="footer-note" style="margin-top:6px;font-weight:700;color:rgba(247,226,168,0.92);">Created by NAKSH, 9th Class</p>
-        <p class="version-pill" id="siteVersion">v2.1 • Live AI</p>
+        <p class="version-pill" id="siteVersion">v2.2 • Pro AI Chat</p>
       </div>
     </section>
   </main>
@@ -504,25 +508,33 @@
   <!-- Ask Stall #4 AI Chat Bottom Sheet -->
   <div class="bottom-sheet chat-sheet" id="chatSheet" role="dialog" aria-modal="true" aria-labelledby="chatTitle" hidden>
     <div class="sheet-handle" aria-hidden="true"></div>
-    <button type="button" class="sheet-close" id="closeChatSheet" aria-label="Close AI chat">
-      <svg width="18" height="18"><use href="#icon-close"/></svg>
-    </button>
+    <div class="chat-head-actions">
+      <button type="button" class="chat-icon-btn" id="clearChatBtn" aria-label="Clear chat" title="New chat">
+        <svg width="15" height="15"><use href="#icon-refresh"/></svg>
+      </button>
+      <button type="button" class="sheet-close chat-close-btn" id="closeChatSheet" aria-label="Close AI chat">
+        <svg width="17" height="17"><use href="#icon-close"/></svg>
+      </button>
+    </div>
     <div class="chat-head">
       <span class="chat-avatar" aria-hidden="true">
-        <svg width="18" height="18"><use href="#icon-spark"/></svg>
+        <svg width="19" height="19"><use href="#icon-spark"/></svg>
       </span>
-      <div>
-        <h2 id="chatTitle" class="chat-title">Ask Stall #4 AI</h2>
-        <p class="chat-sub">Quick help on food, prices &amp; ₹100 games</p>
+      <div class="chat-head-text">
+        <h2 id="chatTitle" class="chat-title">Stall #4 AI Helper</h2>
+        <p class="chat-sub">
+          <span class="chat-online-dot" aria-hidden="true"></span>
+          <span>Online • Menu, prices &amp; ₹100 games</span>
+        </p>
       </div>
     </div>
 
     <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
 
     <div class="chat-prompts" id="chatPrompts" aria-label="Quick questions">
-      <button type="button" class="chat-chip" data-prompt="What is on the menu and what are the prices?">Menu &amp; prices</button>
-      <button type="button" class="chat-chip" data-prompt="How do I win ₹100 in the games?">Win ₹100 games</button>
-      <button type="button" class="chat-chip" data-prompt="Tell me a short fun fact about Tibet.">Fun Tibet fact</button>
+      <button type="button" class="chat-chip" style="--chip-i:0" data-prompt="What is on the menu and what are the prices?">Menu &amp; prices</button>
+      <button type="button" class="chat-chip" style="--chip-i:1" data-prompt="How do I win ₹100 in the games?">Win ₹100 games</button>
+      <button type="button" class="chat-chip" style="--chip-i:2" data-prompt="Tell me a short fun fact about Tibet.">Fun Tibet fact</button>
     </div>
 
     <form class="chat-form" id="chatForm" autocomplete="off">

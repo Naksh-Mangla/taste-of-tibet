@@ -159,6 +159,7 @@
   const openChatBtn = document.getElementById("openChatBtn");
   const chatSheet = document.getElementById("chatSheet");
   const closeChatSheetBtn = document.getElementById("closeChatSheet");
+  const clearChatBtn = document.getElementById("clearChatBtn");
   const chatMessagesEl = document.getElementById("chatMessages");
   const chatPromptsEl = document.getElementById("chatPrompts");
   const chatForm = document.getElementById("chatForm");
@@ -590,20 +591,48 @@
   // ------------------------------------------------------------------------
   // Ask Stall #4 AI Chat Sheet (Cloudflare AI -> NVIDIA NIM -> Gemini)
   // ------------------------------------------------------------------------
+  const CHAT_WELCOME = "Hi! Ask me about our 10 veg items, prices, ₹100 live games, or fun Tibet facts.";
+
   function appendChatBubble(text, who, isTyping = false) {
     if (!chatMessagesEl) return null;
+    const row = document.createElement("div");
+    row.className = `chat-row ${who === "user" ? "chat-row-user" : "chat-row-bot"}`;
+
+    if (who !== "user") {
+      const mini = document.createElement("span");
+      mini.className = "chat-mini-avatar";
+      mini.setAttribute("aria-hidden", "true");
+      mini.innerHTML = `<svg width="13" height="13"><use href="#icon-spark"/></svg>`;
+      row.appendChild(mini);
+    }
+
     const div = document.createElement("div");
-    div.className = `chat-bubble ${who === "user" ? "chat-bubble-user" : "chat-bubble-bot"}${isTyping ? " chat-bubble-typing" : ""}`;
-    div.textContent = text;
-    chatMessagesEl.appendChild(div);
+    div.className = `chat-bubble ${who === "user" ? "chat-bubble-user" : "chat-bubble-bot"}`;
+    if (isTyping) {
+      div.setAttribute("aria-label", "Typing reply");
+      div.innerHTML = `<span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    } else {
+      div.textContent = text;
+    }
+
+    row.appendChild(div);
+    chatMessagesEl.appendChild(row);
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-    return div;
+    return row;
+  }
+
+  function resetChat() {
+    if (!chatMessagesEl || chatBusy) return;
+    chatHistory.length = 0;
+    chatMessagesEl.innerHTML = "";
+    appendChatBubble(CHAT_WELCOME, "bot");
+    if (chatInput) chatInput.focus();
   }
 
   function openChatSheet() {
     if (!chatSheet) return;
     if (chatMessagesEl && !chatMessagesEl.childElementCount) {
-      appendChatBubble("Tashi Delek! Ask me about our 10 veg items, prices, ₹100 live games, or fun Tibet facts.", "bot");
+      appendChatBubble(CHAT_WELCOME, "bot");
     }
     openSheet(chatSheet);
     if (chatInput) {
@@ -616,12 +645,16 @@
     if (!text || chatBusy) return;
 
     chatBusy = true;
-    if (chatSendBtn) chatSendBtn.disabled = true;
+    if (chatSendBtn) {
+      chatSendBtn.disabled = true;
+      chatSendBtn.classList.add("is-sending");
+      setTimeout(() => chatSendBtn.classList.remove("is-sending"), 220);
+    }
     if (chatInput) chatInput.value = "";
 
     appendChatBubble(text, "user");
     chatHistory.push({ role: "user", content: text });
-    const typingEl = appendChatBubble("Thinking...", "bot", true);
+    const typingEl = appendChatBubble("", "bot", true);
 
     try {
       const res = await fetch(CHAT_ENDPOINT, {
@@ -675,6 +708,7 @@
   closeProductSheetBtn.addEventListener("click", closeSheet);
   if (openChatBtn) openChatBtn.addEventListener("click", openChatSheet);
   if (closeChatSheetBtn) closeChatSheetBtn.addEventListener("click", closeSheet);
+  if (clearChatBtn) clearChatBtn.addEventListener("click", resetChat);
   if (chatForm) {
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
