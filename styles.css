@@ -444,23 +444,25 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hero-crest {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 6px;
+  white-space: nowrap;
+  gap: 5px;
   margin: 0 0 12px;
-  padding: 5px 13px;
+  padding: 5px 12px;
   border-radius: var(--r-pill);
   background: var(--bg-card);
   border: 1.5px solid var(--ring-strong);
   box-shadow: 0 2px 0 rgba(130, 24, 24, 0.14), 0 6px 16px rgba(66, 20, 16, 0.08);
-  font-size: 0.68rem;
+  font-size: clamp(0.6rem, 2.5vw, 0.72rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--maroon-deep);
+  max-width: 100%;
 }
 @media (min-width: 768px) {
-  .hero-crest { margin-bottom: 18px; padding: 6px 15px; font-size: 0.72rem; gap: 7px; }
+  .hero-crest { margin-bottom: 18px; padding: 6px 15px; font-size: 0.72rem; gap: 7px; letter-spacing: 0.08em; }
 }
 .crest-gem { color: var(--gold); font-size: 0.62rem; }
 .crest-sep { opacity: 0.45; }
@@ -523,9 +525,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hero-title {
   margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: clamp(1.92rem, 5.2vw, 4.4rem);
+  font-size: clamp(1.74rem, 5.2vw, 4.4rem);
   font-weight: 700;
-  line-height: 1.09;
+  line-height: 1.1;
   letter-spacing: -0.025em;
   color: var(--ink);
   max-width: 980px;
