@@ -1371,7 +1371,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .epilogue-inner {
   position: relative;
   overflow: hidden;
-  padding-block: 72px 86px;
+  padding-block: 72px 96px;
   text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 16px;
 }
@@ -1429,6 +1429,213 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .epilogue-lead { margin: 0; font-size: 0.98rem; color: rgba(248, 239, 224, 0.86); max-width: 48ch; }
 .epilogue-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
 .footer-note { margin: 14px 0 0; font-size: 0.76rem; color: rgba(248, 239, 224, 0.65); }
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 250, 240, 0.1);
+  border: 1px solid rgba(247, 226, 168, 0.36);
+  color: rgba(247, 226, 168, 0.92);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Floating Ask AI Button + Chat Bottom Sheet
+   ========================================================================== */
+.ai-fab {
+  position: fixed;
+  left: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 75;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 18px 0 14px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--maroon-deep);
+  background: var(--maroon);
+  color: #fffaf0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--maroon-deep), 0 10px 22px rgba(52, 12, 12, 0.24);
+  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.ai-fab svg {
+  color: var(--gold-soft);
+  animation: fact-twinkle 3.2s ease-in-out infinite;
+}
+.ai-fab:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--maroon-deep), 0 4px 10px rgba(52, 12, 12, 0.2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-fab:hover { background: var(--maroon-deep); }
+}
+
+.chat-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 82dvh;
+  overflow: hidden;
+}
+.chat-sheet[hidden] { display: none; }
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-right: 42px;
+  flex-shrink: 0;
+}
+.chat-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--maroon);
+  color: var(--gold-soft);
+  border: 1.5px solid var(--maroon-deep);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.chat-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.chat-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.chat-messages {
+  flex: 1 1 auto;
+  min-height: 180px;
+  max-height: 44dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--bg-paper);
+  border: 1.5px solid var(--ring);
+  overscroll-behavior: contain;
+}
+.chat-bubble {
+  max-width: 86%;
+  padding: 9px 13px;
+  border-radius: 15px;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  word-wrap: break-word;
+  animation: qv-rise 240ms var(--ease-drawer) both;
+}
+.chat-bubble-bot {
+  align-self: flex-start;
+  background: var(--bg-card);
+  color: var(--ink);
+  border: 1.5px solid var(--ring-strong);
+  border-bottom-left-radius: 5px;
+}
+.chat-bubble-user {
+  align-self: flex-end;
+  background: var(--maroon);
+  color: #fffaf0;
+  border: 1.5px solid var(--maroon-deep);
+  border-bottom-right-radius: 5px;
+  font-weight: 600;
+}
+.chat-bubble-typing {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.chat-prompts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.chat-prompts::-webkit-scrollbar { display: none; }
+.chat-chip {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--ring-strong);
+  background: var(--bg-card);
+  color: var(--maroon-deep);
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(66, 20, 16, 0.14);
+  transition: transform 90ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.chat-chip:active { transform: translateY(1.5px); box-shadow: none; }
+
+.chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--ring-strong);
+  background: var(--bg-card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+}
+.chat-input:focus {
+  outline: 2.5px solid var(--sky);
+  outline-offset: 1px;
+}
+.chat-send-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--maroon-deep);
+  background: var(--maroon);
+  color: #fffaf0;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 0 var(--maroon-deep);
+  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+.chat-send-btn:active { transform: translateY(1.5px); box-shadow: none; }
+.chat-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ==========================================================================
    Item Details Bottom Sheet
@@ -1523,7 +1730,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .flag-pennant, .mote, .hero-aura, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger { animation: none; }
+  .flag-pennant, .mote, .hero-aura, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .ai-fab svg, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger, .chat-bubble { animation: none; }
   .hero-title em::after { animation: none; transform: scaleX(1); }
   .top-progress-fill { animation: none; }
   .hero-seq { opacity: 1; transform: none; animation: none; }

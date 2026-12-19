@@ -149,10 +149,23 @@
   const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
   const menuCountNote = document.getElementById("menuCountNote");
 
+  const CHAT_ENDPOINT = "https://taste-of-tibet-ai.ishantaggarwall931.workers.dev/chat";
+
   const sheetBackdrop = document.getElementById("sheetBackdrop");
   const productSheet = document.getElementById("productSheet");
   const productSheetBody = document.getElementById("productSheetBody");
   const closeProductSheetBtn = document.getElementById("closeProductSheet");
+
+  const openChatBtn = document.getElementById("openChatBtn");
+  const chatSheet = document.getElementById("chatSheet");
+  const closeChatSheetBtn = document.getElementById("closeChatSheet");
+  const chatMessagesEl = document.getElementById("chatMessages");
+  const chatPromptsEl = document.getElementById("chatPrompts");
+  const chatForm = document.getElementById("chatForm");
+  const chatInput = document.getElementById("chatInput");
+  const chatSendBtn = document.getElementById("chatSendBtn");
+  const chatHistory = [];
+  let chatBusy = false;
 
   const storyProgressFill = document.getElementById("storyProgressFill");
   const scrollRingBtn = document.getElementById("scrollRingBtn");
@@ -575,6 +588,65 @@
   }
 
   // ------------------------------------------------------------------------
+  // Ask Stall #4 AI Chat Sheet (Cloudflare AI -> NVIDIA NIM -> Gemini)
+  // ------------------------------------------------------------------------
+  function appendChatBubble(text, who, isTyping = false) {
+    if (!chatMessagesEl) return null;
+    const div = document.createElement("div");
+    div.className = `chat-bubble ${who === "user" ? "chat-bubble-user" : "chat-bubble-bot"}${isTyping ? " chat-bubble-typing" : ""}`;
+    div.textContent = text;
+    chatMessagesEl.appendChild(div);
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    return div;
+  }
+
+  function openChatSheet() {
+    if (!chatSheet) return;
+    if (chatMessagesEl && !chatMessagesEl.childElementCount) {
+      appendChatBubble("Tashi Delek! Ask me about our 10 veg items, prices, ₹100 live games, or fun Tibet facts.", "bot");
+    }
+    openSheet(chatSheet);
+    if (chatInput) {
+      setTimeout(() => chatInput.focus(), 180);
+    }
+  }
+
+  async function sendChatMessage(rawText) {
+    const text = (rawText || "").trim();
+    if (!text || chatBusy) return;
+
+    chatBusy = true;
+    if (chatSendBtn) chatSendBtn.disabled = true;
+    if (chatInput) chatInput.value = "";
+
+    appendChatBubble(text, "user");
+    chatHistory.push({ role: "user", content: text });
+    const typingEl = appendChatBubble("Thinking...", "bot", true);
+
+    try {
+      const res = await fetch(CHAT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: chatHistory.slice(-10) })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.reply) {
+        throw new Error(data.error || "Busy right now");
+      }
+      if (typingEl) typingEl.remove();
+      appendChatBubble(data.reply, "bot");
+      chatHistory.push({ role: "assistant", content: data.reply });
+    } catch (err) {
+      if (typingEl) typingEl.remove();
+      appendChatBubble("Sorry, the helper is busy right now — please try again in a moment or ask us at Stall #4!", "bot");
+    } finally {
+      chatBusy = false;
+      if (chatSendBtn) chatSendBtn.disabled = false;
+      if (chatInput && activeSheet === chatSheet) chatInput.focus();
+    }
+  }
+
+  // ------------------------------------------------------------------------
   // Event Wiring
   // ------------------------------------------------------------------------
   filterPills.forEach(pill => {
@@ -601,6 +673,20 @@
   });
 
   closeProductSheetBtn.addEventListener("click", closeSheet);
+  if (openChatBtn) openChatBtn.addEventListener("click", openChatSheet);
+  if (closeChatSheetBtn) closeChatSheetBtn.addEventListener("click", closeSheet);
+  if (chatForm) {
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendChatMessage(chatInput ? chatInput.value : "");
+    });
+  }
+  if (chatPromptsEl) {
+    chatPromptsEl.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-prompt]");
+      if (chip) sendChatMessage(chip.getAttribute("data-prompt"));
+    });
+  }
   sheetBackdrop.addEventListener("click", closeSheet);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

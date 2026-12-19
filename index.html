@@ -74,6 +74,10 @@
         <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
         <circle cx="12" cy="10.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
       </symbol>
+
+      <symbol id="icon-send" viewBox="0 0 24 24">
+        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -481,6 +485,7 @@
         </div>
         <p class="footer-note">Taste of Tibet • School Fete Showcase (sample test data).</p>
         <p class="footer-note" style="margin-top:6px;font-weight:700;color:rgba(247,226,168,0.92);">Created by NAKSH, 9th Class</p>
+        <p class="version-pill" id="siteVersion">v2.1 • Live AI</p>
       </div>
     </section>
   </main>
@@ -495,6 +500,52 @@
     </button>
     <div class="sheet-content" id="productSheetBody"></div>
   </div>
+
+  <!-- Ask Stall #4 AI Chat Bottom Sheet -->
+  <div class="bottom-sheet chat-sheet" id="chatSheet" role="dialog" aria-modal="true" aria-labelledby="chatTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <button type="button" class="sheet-close" id="closeChatSheet" aria-label="Close AI chat">
+      <svg width="18" height="18"><use href="#icon-close"/></svg>
+    </button>
+    <div class="chat-head">
+      <span class="chat-avatar" aria-hidden="true">
+        <svg width="18" height="18"><use href="#icon-spark"/></svg>
+      </span>
+      <div>
+        <h2 id="chatTitle" class="chat-title">Ask Stall #4 AI</h2>
+        <p class="chat-sub">Quick help on food, prices &amp; ₹100 games</p>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+    <div class="chat-prompts" id="chatPrompts" aria-label="Quick questions">
+      <button type="button" class="chat-chip" data-prompt="What is on the menu and what are the prices?">Menu &amp; prices</button>
+      <button type="button" class="chat-chip" data-prompt="How do I win ₹100 in the games?">Win ₹100 games</button>
+      <button type="button" class="chat-chip" data-prompt="Tell me a short fun fact about Tibet.">Fun Tibet fact</button>
+    </div>
+
+    <form class="chat-form" id="chatForm" autocomplete="off">
+      <label for="chatInput" class="sr-only">Ask a question about Stall #4</label>
+      <input
+        type="text"
+        id="chatInput"
+        class="chat-input"
+        maxlength="240"
+        placeholder="Ask about momos, prices, or games..."
+        required
+      >
+      <button type="submit" class="chat-send-btn" id="chatSendBtn" aria-label="Send message">
+        <svg width="16" height="16"><use href="#icon-send"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Floating Ask AI Button (bottom-left, clears bottom-right scroll ring) -->
+  <button type="button" class="ai-fab" id="openChatBtn" aria-label="Ask Stall #4 AI">
+    <svg width="17" height="17" aria-hidden="true"><use href="#icon-spark"/></svg>
+    <span>Ask AI</span>
+  </button>
 
   <!-- Floating Scroll-Linked Progress Ring (tap to jump back to top) -->
   <button type="button" class="scroll-ring-btn" id="scrollRingBtn" aria-label="Scroll progress 0%. Tap to return to top">
