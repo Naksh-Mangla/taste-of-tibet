@@ -45,25 +45,36 @@ RULES:
   at Stall #4.
 - Never ask for personal information (name, phone, school, etc.).`;
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
-const NVIDIA_MODEL = "meta/llama-3.1-8b-instruct";
-const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+// fp8-fast: same 8B smarts as the full model at ~1/4 the neurons
+// (4119/34868 per M tokens vs 25608/75147), so roughly 4x more chats/day
+// on the free 10,000-neuron quota. Verified against the price trap test.
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const ALLOWED_PRICES = new Set(["40", "50", "60", "70", "80", "90", "100", "110", "120", "150"]);
 
-// Guardrail: strip any ₹ amount that is not a real menu/game price.
+// Guardrail: strip any price amount (₹ / Rs / rupees forms) that is not
+// a real menu/game price, so a hallucinated digit never reaches visitors.
 function guardPrices(text) {
-  return text.replace(/₹\s?\d[\d,]*/g, (m) => {
-    const amount = m.replace(/[₹,\s]/g, "").replace(/^0+(?=\d)/, "");
+  const strip = (m) => {
+    const amount = m.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
     return ALLOWED_PRICES.has(amount) ? m : "";
-  }).replace(/\s{2,}/g, " ").trim();
+  };
+  return text
+    .replace(/₹\s?\d[\d,]*/g, strip)
+    .replace(/\bRs\.?\s?\d[\d,]*/g, strip)
+    .replace(/\d[\d,]*\s?rupees\b/gi, strip)
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 const MAX_MESSAGES = 10;
 const MAX_CHARS = 500;
 const MAX_BODY_BYTES = 8192;
-const UPSTREAM_TIMEOUT_MS = 6_000;
-const RATE_LIMIT = 10; // fallback per-minute cap per IP if binding unavailable
+const UPSTREAM_TIMEOUT_MS = 10_000;
+const CF_TIMEOUT_MS = 10_000;
+// Fallback per-minute cap per IP if the edge binding is unavailable.
+// 30/min (not 10) so students sharing one school-WiFi IP are not throttled.
+const RATE_LIMIT = 30;
 const MAX_HIT_KEYS = 500;
 const hits = new Map();
 
@@ -104,6 +115,7 @@ function jsonResponse(request, body, status = 200) {
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "no-store",
       "Referrer-Policy": "no-referrer",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     },
   });
 }
@@ -125,52 +137,49 @@ async function isRateLimited(request, env) {
     return !success;
   }
   const now = Date.now();
-  if (hits.size > MAX_HIT_KEYS) {
+  if (hits.size >= MAX_HIT_KEYS) {
     for (const [k, times] of hits) {
       const fresh = times.filter((t) => now - t < 60_000);
       if (fresh.length === 0) hits.delete(k);
       else hits.set(k, fresh);
     }
+    // Hard cap: if all entries are still fresh inside 60s, evict oldest keys.
+    while (hits.size >= MAX_HIT_KEYS && !hits.has(ip)) {
+      const oldestKey = hits.keys().next().value;
+      if (oldestKey === undefined) break;
+      hits.delete(oldestKey);
+    }
   }
   const list = (hits.get(ip) || []).filter((t) => now - t < 60_000);
   list.push(now);
+  hits.delete(ip);
   hits.set(ip, list);
   return list.length > RATE_LIMIT;
 }
 
-async function runCloudflareAI(env, chatMessages) {
-  if (!env.AI) throw new Error("Cloudflare AI binding not configured");
-  const result = await env.AI.run(MODEL, {
-    messages: chatMessages,
-    max_tokens: 220,
-    temperature: 0.3,
+// env.AI.run() accepts no AbortSignal, so race it against a timer and
+// fall through to the backup provider instead of hanging the chat.
+function withTimeout(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
   });
-  const reply = guardPrices((result?.response || "").trim());
-  if (!reply) throw new Error("Empty Cloudflare AI response");
-  return reply;
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-async function runNvidiaNIM(env, chatMessages) {
-  if (!env.NVIDIA_API_KEY) throw new Error("NVIDIA_API_KEY secret not configured");
-  const res = await fetchWithTimeout(NVIDIA_URL, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${env.NVIDIA_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: NVIDIA_MODEL,
+async function runCloudflareAI(env, chatMessages) {
+  if (!env.AI) throw new Error("Cloudflare AI binding not configured");
+  const result = await withTimeout(
+    env.AI.run(MODEL, {
       messages: chatMessages,
       max_tokens: 220,
       temperature: 0.3,
     }),
-  });
-  if (!res.ok) {
-    throw new Error(`NVIDIA NIM HTTP ${res.status}`);
-  }
-  const data = await res.json();
-  const reply = guardPrices((data?.choices?.[0]?.message?.content || "").trim());
-  if (!reply) throw new Error("Empty NVIDIA NIM response");
+    CF_TIMEOUT_MS,
+    "Cloudflare AI"
+  );
+  const reply = guardPrices((result?.response || "").trim());
+  if (!reply) throw new Error("Empty Cloudflare AI response");
   return reply;
 }
 
@@ -182,6 +191,7 @@ async function runGemini(env, userMessages) {
   }));
   const res = await fetchWithTimeout(GEMINI_URL, {
     method: "POST",
+    redirect: "error",
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": env.GEMINI_API_KEY,
@@ -199,7 +209,11 @@ async function runGemini(env, userMessages) {
     throw new Error(`Gemini HTTP ${res.status}`);
   }
   const data = await res.json();
-  const reply = guardPrices((data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim());
+  // Flash-Lite is a thinking model: parts[0] may be reasoning (thought:true)
+  // or empty, with the real answer in a later part. Take the first real text.
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const answerPart = parts.find((p) => typeof p?.text === "string" && p.text.trim() && !p.thought);
+  const reply = guardPrices((answerPart?.text || "").trim());
   if (!reply) throw new Error("Empty Gemini response");
   return reply;
 }
@@ -224,11 +238,14 @@ export default {
     if (request.method !== "POST") {
       return jsonResponse(request, { error: "Method not allowed" }, 405);
     }
+    if (!isAllowedOrigin(reqOrigin)) {
+      return jsonResponse(request, { error: "Origin not allowed" }, 403);
+    }
     const contentType = (request.headers.get("content-type") || "").toLowerCase();
     if (!contentType.includes("application/json")) {
       return jsonResponse(request, { error: "JSON required" }, 415);
     }
-    if (!env.AI && !env.NVIDIA_API_KEY && !env.GEMINI_API_KEY) {
+    if (!env.AI && !env.GEMINI_API_KEY) {
       return jsonResponse(request, { error: "AI backend not configured" }, 500);
     }
     if (await isRateLimited(request, env)) {
@@ -246,7 +263,7 @@ export default {
     } catch {
       return jsonResponse(request, { error: "Invalid request body" }, 400);
     }
-    if (rawText.length > MAX_BODY_BYTES) {
+    if (new TextEncoder().encode(rawText).byteLength > MAX_BODY_BYTES) {
       return jsonResponse(request, { error: "Message too large" }, 413);
     }
 
@@ -273,23 +290,15 @@ export default {
 
     const chatMessages = [{ role: "system", content: SYSTEM_PROMPT }, ...messages];
 
-    // 1. Primary: Cloudflare Workers AI
+    // 1. Primary: Cloudflare Workers AI (fp8-fast)
     try {
       const reply = await runCloudflareAI(env, chatMessages);
       return jsonResponse(request, { reply });
     } catch (cfErr) {
-      console.warn("Cloudflare AI failed, trying NVIDIA NIM fallback:", cfErr.message);
+      console.warn("Cloudflare AI failed, trying Gemini fallback:", cfErr.message);
     }
 
-    // 2. Secondary fallback: NVIDIA NIM
-    try {
-      const reply = await runNvidiaNIM(env, chatMessages);
-      return jsonResponse(request, { reply });
-    } catch (nvErr) {
-      console.warn("NVIDIA NIM failed, trying Gemini fallback:", nvErr.message);
-    }
-
-    // 3. Third fallback: Gemini 3.5 Flash Lite
+    // 2. Fallback: Gemini 3.5 Flash Lite (also covers Cloudflare quota-out days)
     try {
       const reply = await runGemini(env, messages);
       return jsonResponse(request, { reply });

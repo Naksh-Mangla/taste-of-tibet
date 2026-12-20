@@ -3,6 +3,7 @@ name = "taste-of-tibet-ai"
 main = "worker.js"
 compatibility_date = "2025-04-01"
 workers_dev = true
+preview_urls = false
 
 [ai]
 binding = "AI"
@@ -12,5 +13,7 @@ name = "CHAT_RATE_LIMITER"
 namespace_id = "1001"
 
 [ratelimits.simple]
-limit = 10
+# 30/min per IP: high enough that students sharing one school-WiFi public
+# IP are not throttled during a rush, low enough to slow scripted abuse.
+limit = 30
 period = 60
