@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   </noscript>
 
-  <link rel="stylesheet" href="styles.css?v=3.3">
+  <link rel="stylesheet" href="styles.css?v=3.4">
 </head>
 <body>
   <a href="#menu" class="skip-link">Skip to menu</a>
@@ -267,11 +267,13 @@
           </g>
           <!-- Subtle prayer-flag line stretching gently beside the stupa -->
           <path d="M396,166 Q426,178 458,176" fill="none" stroke="rgba(82, 15, 15, 0.35)" stroke-width="1"/>
-          <rect x="403" y="169" width="5" height="5" fill="#236196" opacity="0.85"/>
-          <rect x="413" y="173" width="5" height="5" fill="#fffdf8" stroke="rgba(66,20,16,0.25)" stroke-width="0.6" opacity="0.92"/>
-          <rect x="423" y="175" width="5" height="5" fill="#821818" opacity="0.88"/>
-          <rect x="433" y="175" width="5" height="5" fill="#246141" opacity="0.88"/>
-          <rect x="443" y="174" width="5" height="5" fill="#d99a18" opacity="0.92"/>
+          <g class="mini-stupa-flags">
+            <rect class="mini-flag mf1" x="403" y="169" width="5" height="5" fill="#236196" opacity="0.85"/>
+            <rect class="mini-flag mf2" x="413" y="173" width="5" height="5" fill="#fffdf8" stroke="rgba(66,20,16,0.25)" stroke-width="0.6" opacity="0.92"/>
+            <rect class="mini-flag mf3" x="423" y="175" width="5" height="5" fill="#821818" opacity="0.88"/>
+            <rect class="mini-flag mf4" x="433" y="175" width="5" height="5" fill="#246141" opacity="0.88"/>
+            <rect class="mini-flag mf5" x="443" y="174" width="5" height="5" fill="#d99a18" opacity="0.92"/>
+          </g>
           <!-- Small Himalayan pine silhouettes on the right shoulder ridge -->
           <g fill="#246141" opacity="0.58">
             <path d="M918,162 L911,148 L915,148 L910,136 L918,123 L926,136 L921,148 L925,148 Z"/>
@@ -558,9 +560,15 @@
       </div>
       <div class="container epilogue-inner">
         <span class="epilogue-glow" aria-hidden="true"></span>
-        <span class="epilogue-knot" aria-hidden="true">
-          <svg width="34" height="34"><use href="#icon-knot"/></svg>
-        </span>
+        <div class="epilogue-emblem" aria-hidden="true">
+          <span class="ep-spark es1">✦</span>
+          <span class="ep-spark es2">✦</span>
+          <span class="ep-spark es3">✦</span>
+          <span class="ep-spark es4">✦</span>
+          <span class="epilogue-knot">
+            <svg width="34" height="34"><use href="#icon-knot"/></svg>
+          </span>
+        </div>
         <h2 id="epilogue-title" class="epilogue-title epilogue-scrub">
           <span class="ew">Tashi</span>
           <span class="ew">Delek</span>
@@ -586,7 +594,7 @@
         </div>
         <p class="footer-note">Taste of Tibet • School Fete Showcase (sample test data).</p>
         <p class="footer-note footer-credit">Created by NAKSH, 9th Class</p>
-        <p class="version-pill" id="siteVersion">v3.3</p>
+        <p class="version-pill" id="siteVersion">v3.4</p>
       </div>
     </section>
   </main>
@@ -648,7 +656,7 @@
         <svg width="16" height="16"><use href="#icon-send"/></svg>
       </button>
     </form>
-    <p class="chat-privacy-note">Don't share your name or phone number. Messages are sent to AI (Cloudflare, NVIDIA, or Google) to reply.</p>
+    <p class="chat-privacy-note">Don't share your name or phone number. Messages are sent to AI (Cloudflare or Google) to reply.</p>
   </div>
 
   <!-- Floating Ask AI Button (bottom-left, clears bottom-right scroll ring) -->
@@ -667,6 +675,6 @@
   </button>
 
   <script src="facts.js" defer></script>
-  <script src="app.js?v=3.3" defer></script>
+  <script src="app.js?v=3.4" defer></script>
 </body>
 </html>

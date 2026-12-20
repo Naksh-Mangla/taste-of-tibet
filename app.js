@@ -271,6 +271,8 @@
     return "₹" + Number(amount).toLocaleString("en-IN");
   }
 
+  const HOT_IDS = new Set(["veg-momos", "hot-chocolate", "paneer-kothey", "thukpa", "tingmo", "po-cha", "ginger-tea"]);
+
   function padTwo(n) {
     return n < 10 ? "0" + n : String(n);
   }
@@ -305,6 +307,14 @@
         .join("");
 
       const pillTone = idx % 2 === 0 ? "prize-maroon" : "prize-gold";
+      const isHot = HOT_IDS.has(product.id);
+      const steamHtml = isHot
+        ? `<svg class="steam-wisps" viewBox="0 0 60 64" width="52" height="56" aria-hidden="true" focusable="false">
+            <path class="steam-wisp sw1" d="M16,58 C10,46 22,36 16,22 C13,15 17,9 15,4" fill="none" stroke="rgba(255,250,240,0.78)" stroke-width="2.6" stroke-linecap="round"/>
+            <path class="steam-wisp sw2" d="M30,60 C24,46 37,34 30,20 C27,13 31,7 29,2" fill="none" stroke="rgba(255,250,240,0.88)" stroke-width="2.8" stroke-linecap="round"/>
+            <path class="steam-wisp sw3" d="M44,58 C38,46 50,36 44,22 C41,15 45,9 43,4" fill="none" stroke="rgba(255,250,240,0.72)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        : "";
 
       shell.innerHTML = `
         <button type="button" class="bezel-core menu-deck-card" data-open-id="${product.id}" aria-label="${product.name}, ${formatRupees(product.price)}. Card ${idx + 1} of ${total}. Tap for details.">
@@ -324,6 +334,7 @@
             </picture>
             <span class="prize-pill ${pillTone}">${formatRupees(product.price)}</span>
             <span class="deck-num-pill" aria-hidden="true">${padTwo(idx + 1)} / ${padTwo(total)}</span>
+            ${steamHtml}
           </div>
           <div class="deck-body">
             <div class="product-top">${badgesHtml}</div>
@@ -813,7 +824,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Ask Stall #4 AI Chat Sheet (Cloudflare AI -> NVIDIA NIM -> Gemini)
+  // Ask Stall #4 AI Chat Sheet (Cloudflare AI -> Gemini fallback)
   // ------------------------------------------------------------------------
   const CHAT_WELCOME = "Hi! Ask me about our 10 veg items, prices, ₹100 live games, or fun Tibet facts.";
 
@@ -882,13 +893,19 @@
     chatHistory.push({ role: "user", content: text });
     const typingEl = appendChatBubble("", "bot", true);
 
+    // Hard 30s ceiling (backend worst case: Cloudflare 10s race + Gemini 10s
+    // upstream + overhead) so the typing bubble can never hang forever.
+    const chatController = new AbortController();
+    const chatTimer = setTimeout(() => chatController.abort(), 30000);
     try {
       const res = await fetch(CHAT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: chatHistory.slice(-10) })
+        body: JSON.stringify({ messages: chatHistory.slice(-10) }),
+        signal: chatController.signal
       });
       const data = await res.json().catch(() => ({}));
+      clearTimeout(chatTimer);
       if (!res.ok || !data.reply) {
         throw new Error(data.error || "Busy right now");
       }
@@ -896,7 +913,12 @@
       appendChatBubble(data.reply, "bot");
       chatHistory.push({ role: "assistant", content: data.reply });
     } catch (err) {
+      clearTimeout(chatTimer);
       if (typingEl) typingEl.remove();
+      // Drop the failed question from history so the next send does not
+      // present two consecutive user messages to the providers.
+      const lastMsg = chatHistory[chatHistory.length - 1];
+      if (lastMsg && lastMsg.role === "user" && lastMsg.content === text) chatHistory.pop();
       appendChatBubble("Sorry, the helper is busy right now — please try again in a moment or ask us at Stall #4!", "bot");
     } finally {
       chatBusy = false;
