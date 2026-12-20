@@ -271,7 +271,7 @@
     return "₹" + Number(amount).toLocaleString("en-IN");
   }
 
-  const HOT_IDS = new Set(["veg-momos", "hot-chocolate", "paneer-kothey", "thukpa", "tingmo", "po-cha", "ginger-tea"]);
+  const HOT_IDS = new Set(["veg-momos", "paneer-kothey", "thukpa", "tingmo", "po-cha", "ginger-tea"]);
 
   function padTwo(n) {
     return n < 10 ? "0" + n : String(n);
@@ -383,7 +383,7 @@
   function applyScrubBeat(rect, words, trackFill, knotEl, vh, prevLit) {
     if (!rect || !words.length) return prevLit;
     const travel = Math.max(1, rect.height - vh);
-    const progress = (-rect.top + vh * 0.16) / (travel + vh * 0.16);
+    const progress = (-rect.top + vh * 0.04) / (travel + vh * 0.04);
     const clamped = Math.min(1, Math.max(0, progress));
     const litCount = Math.round(clamped * words.length);
     if (litCount !== prevLit) {
@@ -613,6 +613,7 @@
   // ------------------------------------------------------------------------
   function openSheet(el) {
     if (sheetCloseTimer) { clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
+    if (factBanner && !factBanner.hidden) hideFactBanner();
     if (activeSheet && activeSheet !== el) {
       activeSheet.classList.remove("is-open", "is-dragging");
       activeSheet.style.transform = "";

@@ -211,7 +211,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    ========================================================================== */
 .fact-banner {
   position: fixed;
-  top: calc(10px + env(safe-area-inset-top, 0px));
+  top: calc(102px + env(safe-area-inset-top, 0px));
   left: 50%;
   z-index: 120;
   width: min(440px, calc(100% - 20px));
@@ -429,7 +429,19 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     linear-gradient(180deg, rgba(226, 236, 244, 0.56) 0%, rgba(251, 246, 236, 0.88) 46%, rgba(247, 232, 202, 0.96) 100%);
 }
 @media (min-width: 768px) {
-  .hero { padding-block: 56px 218px; min-height: calc(94dvh - 38px); }
+  .hero { padding-block: 48px 206px; min-height: calc(94dvh - 38px); }
+}
+@media (min-width: 768px) and (max-height: 780px) {
+  .hero { padding-block: 14px 134px; min-height: calc(100dvh - 96px); }
+  .hero .hero-crest { margin-bottom: 10px; padding: 4px 13px; }
+  .hero .hero-title { font-size: clamp(2.15rem, 4.1vw, 3.25rem); margin-bottom: 8px; line-height: 1.06; }
+  .hero .hero-lead { margin-bottom: 14px; font-size: 0.96rem; line-height: 1.48; }
+  .hero .hero-cta { margin-bottom: 14px; gap: 10px; }
+  .hero .stats-shell { margin-bottom: 10px; }
+  .hero .stall-stats { padding: 8px 20px; }
+  .hero .fact-trigger { margin-top: 2px; min-height: 36px; padding: 5px 14px; }
+  .hero .scroll-cue { margin-top: 8px; }
+  .mountain-stage { height: clamp(128px, 16vw, 162px); }
 }
 
 .hero-crest {
@@ -820,7 +832,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .steam-wisps {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  top: 14%;
+  bottom: auto;
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 2;
@@ -888,11 +901,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 .story-scrub-compact {
-  min-height: 132dvh;
+  min-height: 145dvh;
 }
 @media (min-width: 768px) {
   .story-scrub-compact {
-    min-height: 140dvh;
+    min-height: 148dvh;
   }
 }
 
@@ -1121,7 +1134,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background: var(--bg-tray); /* Solid opaque tray so cards underneath never bleed through */
   transform-origin: top center;
   will-change: transform;
-  transition: transform 150ms linear;
 }
 
 .menu-deck-card {
@@ -1367,7 +1379,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .stack-slot {
   position: sticky;
   top: calc(76px + (var(--stack-i, 0) * 18px));
-  margin-bottom: 36px;
+  margin-bottom: 116px;
 }
 .stack-slot:last-child {
   margin-bottom: 0;
@@ -1376,7 +1388,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (min-width: 768px) {
   .stack-slot {
     top: calc(92px + (var(--stack-i, 0) * 28px));
-    margin-bottom: 44px;
+    margin-bottom: 96px;
   }
 }
 
@@ -1384,7 +1396,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background: var(--bg-tray); /* Solid opaque tray matching menu deck */
   transform-origin: top center;
   will-change: transform;
-  transition: transform 160ms linear;
 }
 
 .stack-card {
@@ -1769,8 +1780,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
   color: var(--ink-muted);
 }
 .chat-online-dot {
@@ -1838,6 +1851,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   border-radius: 16px;
   font-size: 0.88rem;
   line-height: 1.48;
+  white-space: pre-line;
   word-wrap: break-word;
 }
 .chat-bubble-bot {
@@ -2188,7 +2202,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .flag-pennant, .mini-flag, .steam-wisp, .ep-spark, .mote, .hero-aura, .hero-sun, .hero-sun-ring, .btn-primary::before, .stats-shell, .fete-marquee-track, .menu-deck-shell.is-active-card .deck-media::after, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .ai-fab svg, .ai-fab::after, .chat-online-dot::after, .chat-sheet.is-open .chat-avatar svg, .chat-sheet.is-open .chat-chip, .typing-dots i, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger, .chat-bubble { animation: none; }
+  .flag-pennant, .mini-flag, .steam-wisp, .ep-spark, .mote, .hero-aura, .hero-sun, .hero-sun-ring, .btn-primary::before, .stats-shell, .fete-marquee-track, .menu-deck-shell.is-active-card .deck-media::after, .scroll-cue-arrow, .epilogue-knot, .epilogue-glow, .prize-pill, .filter-in, .cloud, .fact-trigger svg, .fact-banner.is-visible .fact-banner-spark, .fact-banner-progress.is-running, .ai-fab svg, .ai-fab::after, .chat-online-dot::after, .chat-sheet.is-open .chat-avatar svg, .chat-sheet.is-open .chat-chip, .typing-dots i, .live-dot::after, .lungta-divider::after, .scroll-ring-btn.is-complete, .bottom-sheet.is-open .qv-stagger, .chat-bubble { animation: none; }
+  .ai-fab::after { display: none; }
   .scroll-reveal { opacity: 1; transform: none; }
   .hero-title em::after { animation: none; transform: scaleX(1); }
   .top-progress-fill { animation: none; }
@@ -2202,8 +2217,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .story-scrub-sticky { position: static; min-height: auto; }
   .stack-slot, .menu-deck-slot { position: static; margin-bottom: 20px; }
   .stack-shell, .menu-deck-shell { transform: none !important; opacity: 1 !important; }
-  .hero-inner { transform: none !important; opacity: 1 !important; }
-.filter-indicator { transition: none; }
+  .hero-inner, .mountain-far, .mountain-mid, .hero-sun { transform: none !important; opacity: 1 !important; }
+  .filter-indicator { transition: none; }
   .bottom-sheet, .fact-banner { transition: opacity 200ms var(--ease-out); }
   .bottom-sheet:not(.is-open) { opacity: 0; }
   .bottom-sheet.is-open { opacity: 1; }
