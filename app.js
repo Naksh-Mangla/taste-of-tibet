@@ -266,6 +266,17 @@
   let renderedSlots = [];
   let renderedShells = [];
   let renderedPhotos = [];
+  let prevDeckTransforms = [];
+  let prevPhotoTransforms = [];
+  const prevStackTransforms = ["", ""];
+  const prevStackPhotoTransforms = ["", ""];
+  const lastStackInview = [false, false];
+  let lastDashOffset = "";
+  let lastKnotDeg = "";
+  let lastHeroState = "";
+  let lastEpilogueState = "";
+  const menuSection = document.getElementById("menu");
+  const gamesSection = document.getElementById("activities");
 
   function formatRupees(amount) {
     return "₹" + Number(amount).toLocaleString("en-IN");
@@ -289,6 +300,8 @@
     renderedSlots = [];
     renderedShells = [];
     renderedPhotos = [];
+    prevDeckTransforms = [];
+    prevPhotoTransforms = [];
     const total = list.length;
 
     list.forEach((product, idx) => {
@@ -432,14 +445,18 @@
     // ---- READ PHASE: collect all layout rects once (prevents layout thrashing) ----
     const beat1Rect = !prefersReducedMotion && scrubSection ? scrubSection.getBoundingClientRect() : null;
     const beat2Rect = !prefersReducedMotion && gamesScrubSection ? gamesScrubSection.getBoundingClientRect() : null;
+    const menuRect = !prefersReducedMotion && menuSection ? menuSection.getBoundingClientRect() : null;
+    const deckNear = Boolean(menuRect && menuRect.bottom > -vh * 0.4 && menuRect.top < vh * 1.4);
     const deckCount = renderedSlots.length;
-    const deckTops = !prefersReducedMotion && deckCount > 0 ? new Array(deckCount) : null;
+    const deckTops = deckNear && deckCount > 0 ? new Array(deckCount) : null;
     if (deckTops) {
       for (let i = 0; i < deckCount; i++) {
         deckTops[i] = renderedSlots[i].getBoundingClientRect().top;
       }
     }
-    const hasStack = !prefersReducedMotion && stackSlots.length >= 2 && stackCards.length >= 2;
+    const gamesRect = !prefersReducedMotion && gamesSection ? gamesSection.getBoundingClientRect() : null;
+    const gamesNear = Boolean(gamesRect && gamesRect.bottom > -vh * 0.4 && gamesRect.top < vh * 1.4);
+    const hasStack = gamesNear && stackSlots.length >= 2 && stackCards.length >= 2;
     const stackTops = hasStack ? stackSlots.map(s => s.getBoundingClientRect().top) : null;
     const epilogueRect = !prefersReducedMotion && epilogueSection ? epilogueSection.getBoundingClientRect() : null;
 
@@ -449,7 +466,11 @@
     }
     const pct = Math.round(totalRatio * 100);
     if (scrollRingFg) {
-      scrollRingFg.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - totalRatio)).toFixed(2);
+      const nextDash = (RING_CIRCUMFERENCE * (1 - totalRatio)).toFixed(2);
+      if (nextDash !== lastDashOffset) {
+        lastDashOffset = nextDash;
+        scrollRingFg.style.strokeDashoffset = nextDash;
+      }
     }
     if (pct !== lastPct) {
       lastPct = pct;
@@ -466,24 +487,32 @@
 
     if (prefersReducedMotion) return;
 
-    // 1b. Navbar Endless Knot gentle scroll spin
+    // 1b. Navbar Endless Knot gentle scroll spin (dirty-checked)
     if (brandKnot) {
-      brandKnot.style.transform = `rotate(${(scrollY * 0.14).toFixed(1)}deg)`;
+      const nextKnot = (scrollY * 0.14).toFixed(1);
+      if (nextKnot !== lastKnotDeg) {
+        lastKnotDeg = nextKnot;
+        brandKnot.style.transform = `rotate(${nextKnot}deg)`;
+      }
     }
 
-    // 2. Hero exit parallax + 3-speed mountain depth scrub
+    // 2. Hero exit parallax + 3-speed mountain depth scrub (dirty-checked)
     if (scrollY < vh * 1.25) {
       const heroRatio = Math.min(1, Math.max(0, scrollY / (vh * 0.9)));
-      if (heroInner) {
-        heroInner.style.transform = `translate3d(0, ${Math.round(heroRatio * -26)}px, 0) scale(${(1 - heroRatio * 0.03).toFixed(3)})`;
-        heroInner.style.opacity = (1 - heroRatio * 0.2).toFixed(3);
-      }
-      if (mountainFar) mountainFar.style.transform = `translate3d(0, ${Math.round(scrollY * 0.12)}px, 0)`;
-      if (mountainMid) mountainMid.style.transform = `translate3d(0, ${Math.round(scrollY * 0.06)}px, 0)`;
-      if (mountainNear) mountainNear.style.transform = "none";
-      if (heroSun) {
-        heroSun.style.transform = `translate3d(0, ${Math.round(scrollY * 0.16)}px, 0) scale(${(1 - heroRatio * 0.1).toFixed(3)})`;
-        heroSun.style.opacity = Math.max(0.25, 1 - heroRatio * 0.65).toFixed(3);
+      const hState = `${Math.round(scrollY)}|${heroRatio.toFixed(3)}`;
+      if (hState !== lastHeroState) {
+        lastHeroState = hState;
+        if (heroInner) {
+          heroInner.style.transform = `translate3d(0, ${Math.round(heroRatio * -26)}px, 0) scale(${(1 - heroRatio * 0.03).toFixed(3)})`;
+          heroInner.style.opacity = (1 - heroRatio * 0.2).toFixed(3);
+        }
+        if (mountainFar) mountainFar.style.transform = `translate3d(0, ${Math.round(scrollY * 0.12)}px, 0)`;
+        if (mountainMid) mountainMid.style.transform = `translate3d(0, ${Math.round(scrollY * 0.06)}px, 0)`;
+        if (mountainNear) mountainNear.style.transform = "none";
+        if (heroSun) {
+          heroSun.style.transform = `translate3d(0, ${Math.round(scrollY * 0.16)}px, 0) scale(${(1 - heroRatio * 0.1).toFixed(3)})`;
+          heroSun.style.opacity = Math.max(0.25, 1 - heroRatio * 0.65).toFixed(3);
+        }
       }
     }
 
@@ -495,7 +524,7 @@
       lastBeat2Lit = applyScrubBeat(beat2Rect, gamesScrubWords, gamesScrubTrackFill, gamesBeatKnot, vh, lastBeat2Lit);
     }
 
-    // 4. Sticky stacked Menu Deck with fanned depth, subtle landing tilt & photo parallax
+    // 4. Sticky stacked Menu Deck (only when near viewport + dirty-checked transforms)
     if (deckTops) {
       const overlapArr = new Array(deckCount).fill(0);
       let activeCardIdx = 0;
@@ -510,7 +539,11 @@
         const img = renderedPhotos[i];
         if (img && slotTop > -vh && slotTop < vh * 1.2) {
           const pNorm = Math.min(1, Math.max(-1, (slotTop - vh * 0.15) / vh));
-          img.style.transform = `translate3d(0, ${(pNorm * 11).toFixed(1)}px, 0) scale(1.07)`;
+          const pTf = `translate3d(0, ${(pNorm * 11).toFixed(1)}px, 0) scale(1.07)`;
+          if (pTf !== prevPhotoTransforms[i]) {
+            prevPhotoTransforms[i] = pTf;
+            img.style.transform = pTf;
+          }
         }
       }
 
@@ -526,7 +559,11 @@
         const backTilt = cappedDepth > 0.05 ? (i % 2 === 0 ? -0.9 : 0.9) * Math.min(1, cappedDepth) : 0;
         const tilt = arriveTilt + backTilt;
 
-        renderedShells[i].style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+        const dTf = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+        if (dTf !== prevDeckTransforms[i]) {
+          prevDeckTransforms[i] = dTf;
+          renderedShells[i].style.transform = dTf;
+        }
         if (i === activeCardIdx && activeCardIdx !== lastActiveCardIdx) {
           if (lastActiveCardIdx >= 0 && renderedShells[lastActiveCardIdx]) {
             renderedShells[lastActiveCardIdx].classList.remove("is-active-card");
@@ -549,23 +586,39 @@
       }
     }
 
-    // 5. Sticky stacked challenge posters (tilt, depth, photo parallax & staggered rules)
+    // 5. Sticky stacked challenge posters (culled + dirty-checked)
     if (stackTops) {
       const overlap = Math.min(1, Math.max(0, (vh * 0.85 - stackTops[1]) / (vh * 0.65)));
       const backScale = 1 - overlap * 0.055;
       const backShift = -overlap * 8;
       const backTilt = -overlap * 1.15;
       const frontTilt = (1 - overlap) * 1.15;
-      stackCards[0].style.transform = `translate3d(0, ${backShift.toFixed(1)}px, 0) scale(${backScale.toFixed(3)}) rotate(${backTilt.toFixed(2)}deg)`;
-      stackCards[1].style.transform = `rotate(${frontTilt.toFixed(2)}deg)`;
+      const s0Tf = `translate3d(0, ${backShift.toFixed(1)}px, 0) scale(${backScale.toFixed(3)}) rotate(${backTilt.toFixed(2)}deg)`;
+      const s1Tf = `rotate(${frontTilt.toFixed(2)}deg)`;
+      if (s0Tf !== prevStackTransforms[0]) {
+        prevStackTransforms[0] = s0Tf;
+        stackCards[0].style.transform = s0Tf;
+      }
+      if (s1Tf !== prevStackTransforms[1]) {
+        prevStackTransforms[1] = s1Tf;
+        stackCards[1].style.transform = s1Tf;
+      }
 
       for (let idx = 0; idx < stackArticles.length; idx++) {
         const top = stackTops[idx];
-        stackArticles[idx].classList.toggle("is-inview", top < vh * 0.84);
+        const inview = top < vh * 0.84;
+        if (inview !== lastStackInview[idx]) {
+          lastStackInview[idx] = inview;
+          stackArticles[idx].classList.toggle("is-inview", inview);
+        }
         const photo = stackPhotos[idx];
         if (photo && top > -vh && top < vh * 1.2) {
           const pNorm = Math.min(1, Math.max(-1, (top - vh * 0.12) / vh));
-          photo.style.transform = `translate3d(0, ${(pNorm * 10).toFixed(1)}px, 0) scale(1.06)`;
+          const spTf = `translate3d(0, ${(pNorm * 10).toFixed(1)}px, 0) scale(1.06)`;
+          if (spTf !== prevStackPhotoTransforms[idx]) {
+            prevStackPhotoTransforms[idx] = spTf;
+            photo.style.transform = spTf;
+          }
         }
       }
     }
@@ -573,22 +626,26 @@
     // 6. Epilogue Endless Knot gentle scale & turn + word-by-word scrub title
     if (epilogueRect && epilogueRect.top < vh * 1.1) {
       const eProg = Math.min(1, Math.max(0, (vh - epilogueRect.top) / (vh * 0.72)));
-      if (epilogueKnot) {
-        epilogueKnot.style.transform = `scale(${(0.84 + eProg * 0.16).toFixed(3)}) rotate(${Math.round((1 - eProg) * -28)}deg)`;
-      }
-      if (epilogueWords.length) {
-        const lit = Math.round(eProg * epilogueWords.length);
-        if (lit !== lastEpilogueLit) {
-          const lo = Math.min(lastEpilogueLit < 0 ? 0 : lastEpilogueLit, lit);
-          const hi = Math.max(lastEpilogueLit < 0 ? epilogueWords.length : lastEpilogueLit, lit);
-          for (let i = lo; i < hi; i++) {
-            epilogueWords[i].classList.toggle("is-lit", i < lit);
-          }
-          lastEpilogueLit = lit;
+      const eState = eProg.toFixed(3);
+      if (eState !== lastEpilogueState) {
+        lastEpilogueState = eState;
+        if (epilogueKnot) {
+          epilogueKnot.style.transform = `scale(${(0.84 + eProg * 0.16).toFixed(3)}) rotate(${Math.round((1 - eProg) * -28)}deg)`;
         }
-      }
-      if (epilogueTrackFill) {
-        epilogueTrackFill.style.transform = `scaleX(${eProg.toFixed(3)})`;
+        if (epilogueWords.length) {
+          const lit = Math.round(eProg * epilogueWords.length);
+          if (lit !== lastEpilogueLit) {
+            const lo = Math.min(lastEpilogueLit < 0 ? 0 : lastEpilogueLit, lit);
+            const hi = Math.max(lastEpilogueLit < 0 ? epilogueWords.length : lastEpilogueLit, lit);
+            for (let i = lo; i < hi; i++) {
+              epilogueWords[i].classList.toggle("is-lit", i < lit);
+            }
+            lastEpilogueLit = lit;
+          }
+        }
+        if (epilogueTrackFill) {
+          epilogueTrackFill.style.transform = `scaleX(${eState})`;
+        }
       }
     }
   }
@@ -1043,6 +1100,21 @@
     scrollRingBtn.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
     });
+  }
+
+  // Pause infinite CSS animations when sections scroll off-screen (huge mobile GPU & battery win)
+  if (!prefersReducedMotion && "IntersectionObserver" in window) {
+    const animSections = Array.from(document.querySelectorAll(
+      ".garland-wrap, .hero, #story-beat, .fete-marquee, #menu, #games-beat, #activities, .epilogue"
+    ));
+    if (animSections.length) {
+      const animIO = new IntersectionObserver((entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          entries[i].target.classList.toggle("anim-paused", !entries[i].isIntersecting);
+        }
+      }, { rootMargin: "140px 0px" });
+      animSections.forEach(el => animIO.observe(el));
+    }
   }
 
   // Init

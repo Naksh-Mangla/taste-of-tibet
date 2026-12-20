@@ -158,7 +158,6 @@ body.sheet-open { overflow: hidden; }
   stroke-linecap: round;
   stroke-dasharray: 138.23;
   stroke-dashoffset: 138.23;
-  will-change: stroke-dashoffset;
 }
 
 .scroll-ring-label {
@@ -308,6 +307,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background: var(--bg-tray);
   border: 1px solid var(--ring-strong);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--shadow-card);
+  contain: layout style;
 }
 .bezel-core {
   border-radius: var(--r-inner);
@@ -2014,6 +2014,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   box-shadow: var(--shadow-sheet);
   transform: translate3d(0, 100%, 0);
   transition: transform 220ms var(--ease-out);
+}
+.bottom-sheet.is-open,
+.bottom-sheet.is-dragging {
   will-change: transform;
 }
 .bottom-sheet.is-open {
@@ -2102,6 +2105,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   position: relative;
   width: 100%;
   overflow: hidden;
+  contain: layout style paint;
   background: var(--maroon-deep);
   color: var(--gold-soft);
   border-block: 1.5px solid rgba(247, 226, 168, 0.28);
@@ -2195,6 +2199,14 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @keyframes ripple-expand {
   from { transform: scale(0.6); opacity: 0.9; }
   to { transform: scale(4.2); opacity: 0; }
+}
+
+/* Pause off-screen infinite animations to save mobile GPU & battery */
+.anim-paused,
+.anim-paused *,
+.anim-paused *::before,
+.anim-paused *::after {
+  animation-play-state: paused !important;
 }
 
 /* ==========================================================================
