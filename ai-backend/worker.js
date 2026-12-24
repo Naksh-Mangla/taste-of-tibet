@@ -80,7 +80,7 @@ const MAX_HIT_KEYS = 500;
 const hits = new Map();
 
 const ALLOWED_ORIGINS = new Set([
-  "https://taste-of-tibet.pages.dev",
+  "https://essence-of-tibet.pages.dev",
 ]);
 
 function isAllowedOrigin(origin) {
@@ -88,7 +88,7 @@ function isAllowedOrigin(origin) {
   if (ALLOWED_ORIGINS.has(origin)) return true;
   try {
     const u = new URL(origin);
-    return u.protocol === "https:" && u.hostname.endsWith(".taste-of-tibet.pages.dev");
+    return u.protocol === "https:" && u.hostname.endsWith(".essence-of-tibet.pages.dev");
   } catch {
     return false;
   }
