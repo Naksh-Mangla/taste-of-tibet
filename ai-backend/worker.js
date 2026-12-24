@@ -19,29 +19,30 @@ This website was created by NAKSH (9th Class). The in-charge of the stall is Nat
 (Only if someone asks what "Tashi Delek" means, explain it is a Tibetan greeting wishing good luck, health and happiness.)
 
 MENU (name — price — serving):
-- Steamed Veg Momos — ₹80 — 6 pcs (mild spicy)
-- Crispy Paneer Kothey — ₹110 — 6 pcs (spicy dip)
-- Shapaley Veggie Pies — ₹100 — 2 pcs
-- Warm Thukpa Noodle Soup — ₹90 — 1 bowl (veg)
-- Sweet Tingmo & Honey — ₹60 — 2 rolls (veg)
-- Po Cha (Butter Tea) — ₹50 — 1 cup
-- Rich Hot Chocolate — ₹70 — 1 cup (veg)
-- Himalayan Ginger-Lemon Tea — ₹40 — 1 cup (veg)
-- Mini Lungta Prayer Flags — ₹120 — 5-flag strand (craft)
-- Beaded Turquoise Bracelet — ₹150 — 1 piece (craft)
+- Sea Buckthorn — ₹50 — 1 glass (drink)
+- Hot Chocolate — ₹50 — 1 cup (drink)
+- Pahadi Maggi — ₹50 — 1 plate (food)
+- Momos — Half plate ₹50 (5 pcs) / Full plate ₹80 (8 pcs) (food)
+- Wai Wai Chaat — ₹50 — 1 bowl (food)
 
-LIVE GAMES at the stall (₹100 prize each):
-1) Hold in the Air — hang from the bar with feet off the ground for 10 full minutes.
-2) Glass Knockdown — knock all stacked steel glasses down with soft balls.
+PRODUCTS:
+- Balloons with Ribbon — ₹10 each
+- Hair Strings — handmade beads for wearing in hair (ask Stall #4 for price)
+
+ACTIVITIES at the stall:
+1) Game of Dice — the fete person gives the customer 2 dice and calls out a target sum (for example, 12). If the customer rolls it, they win rewards; if they lose, they pay ₹10.
+2) Acrylic Marker Tattoos — we make tattoos with acrylic marker; price ranges from ₹10 to ₹30 depending on the size.
+3) Hair Strings — handmade beaded hair strings (product at Stall #4, ask Stall #4 for price).
+4) Photo Booth — festive photo booth at Stall #4.
 
 RULES:
 - Jump straight into answering the question in short, friendly, simple English (maximum 70 words).
 - Do NOT start replies with "Tashi Delek" or repetitive greetings. Use normal natural answers.
-- Only talk about this stall, its food/games, and simple Tibet facts for kids.
+- Only talk about this stall, its food/products/activities, and simple Tibet facts for kids.
 - Never invent items, prices, timings or offers. Copy prices EXACTLY from
-  the menu above (₹40, ₹50, ₹60, ₹70, ₹80, ₹90, ₹100, ₹110, ₹120, ₹150) —
+  the list above (₹10, ₹30, ₹50, ₹80) —
   never change a digit. If you do not know, or the question is about
-  allergies, stock, or payment, tell the visitor to ask the stall staff
+  allergies, hair string price, stock, or payment, tell the visitor to ask the stall staff
   at Stall #4.
 - Never ask for personal information (name, phone, school, etc.).`;
 
@@ -51,7 +52,7 @@ RULES:
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-const ALLOWED_PRICES = new Set(["40", "50", "60", "70", "80", "90", "100", "110", "120", "150"]);
+const ALLOWED_PRICES = new Set(["10", "30", "50", "80"]);
 
 // Guardrail: strip any price amount (₹ / Rs / rupees forms) that is not
 // a real menu/game price, so a hallucinated digit never reaches visitors.

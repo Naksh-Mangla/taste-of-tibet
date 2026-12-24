@@ -24,134 +24,83 @@
 
   const PRODUCTS = [
     {
-      id: "veg-momos",
-      name: "Steamed Veg Momos",
+      id: "momos",
+      name: "Momos",
       category: "food",
-      price: 80,
-      serving: "6 pcs",
+      price: 50,
+      priceLabel: "₹50 / ₹80",
+      serving: "Half 5 pcs (₹50) • Full 8 pcs (₹80)",
       image: "images/momos.webp",
-      alt: "Steamed vegetable momos in a small round bamboo basket with red chili chutney",
-      badges: [{ label: "Veg", cls: "badge-veg" }, { label: "Mild Spicy", cls: "badge-spicy" }],
-      description: "Soft hand-pleated dumplings stuffed with cabbage, carrot, garlic, and ginger, served with roasted tomato-chili dip.",
-      details: "Wheat flour wrapper, fresh veggies, ginger, sesame oil.",
+      alt: "Steamed momos served in a bamboo basket with red chili chutney",
+      badges: [{ label: "Veg", cls: "badge-veg" }, { label: "Half & Full", cls: "badge-spicy" }],
+      description: "Steaming hot hand-pleated momos served with spicy dip. Choose Half Plate (5 pieces) for ₹50 or Full Plate (8 pieces) for ₹80.",
+      details: "Half Plate: 5 pcs — ₹50 • Full Plate: 8 pcs — ₹80.",
       stallNote: "Steamed fresh • Stall #4"
     },
     {
-      id: "hot-chocolate",
-      name: "Rich Hot Chocolate",
+      id: "sea-buckthorn",
+      name: "Sea Buckthorn",
       category: "drinks",
-      price: 70,
-      serving: "1 cup",
-      image: "images/hotchoc.svg",
-      alt: "Warm ceramic mug of rich hot chocolate topped with creamy foam and cinnamon",
+      price: 50,
+      serving: "1 glass",
+      image: "images/seabuckthorn.webp",
+      alt: "Bright golden-orange Himalayan sea buckthorn drink in a tall glass with berries and mint",
       badges: [{ label: "Drink", cls: "badge-drink" }, { label: "Veg", cls: "badge-veg" }],
-      description: "Thick, velvety melted cocoa blended with warm milk and topped with soft foam and a light dash of cinnamon.",
-      details: "Cocoa powder, dark chocolate, milk, pinch of cinnamon.",
-      stallNote: "Served piping hot"
+      description: "Tangy, bright Himalayan sea buckthorn drink — refreshing, fruity, and full of mountain flavor.",
+      details: "Sea buckthorn berry drink served chilled or fresh at the stall.",
+      stallNote: "Fresh Himalayan drink"
     },
     {
-      id: "paneer-kothey",
-      name: "Crispy Paneer Kothey",
-      category: "food",
-      price: 110,
-      serving: "6 pcs",
-      image: "images/kothey.webp",
-      alt: "Golden pan-fried Tibetan Kothey momos topped with chopped spring onions",
-      badges: [{ label: "Veg", cls: "badge-veg" }, { label: "Spicy Dip", cls: "badge-spicy" }],
-      description: "Half-steamed, half-pan-fried momos with a crisp golden bottom and juicy paneer filling.",
-      details: "Crumbled paneer, coriander, scallion, ginger, and toasted cumin.",
-      stallNote: "Crisped to order"
-    },
-    {
-      id: "shapaley",
-      name: "Shapaley Veggie Pies",
-      category: "food",
-      price: 100,
-      serving: "2 pcs",
-      image: "images/shapaley.webp",
-      alt: "Two golden fried half-moon Tibetan Shapaley pies on parchment paper",
-      badges: [{ label: "Veg", cls: "badge-veg" }],
-      description: "Flaky half-moon fried pastry pockets packed with peppery spiced veggie filling and spring onions.",
-      details: "Crisp pastry crust, mixed veggies, black pepper, mild garlic.",
-      stallNote: "Golden & crispy"
-    },
-    {
-      id: "thukpa",
-      name: "Warm Thukpa Noodle Soup",
-      category: "food",
-      price: 90,
-      serving: "1 bowl",
-      image: "images/thukpa.webp",
-      alt: "Steaming bowl of Tibetan Thukpa noodle soup with greens, carrot, and radish",
-      badges: [{ label: "Veg", cls: "badge-veg" }],
-      description: "Comforting Himalayan noodle broth with wheat noodles, crunchy radish, bok choy, and gentle spices.",
-      details: "Light vegetable broth, wheat noodles, greens, carrot.",
-      stallNote: "Hot noodle bowl"
-    },
-    {
-      id: "tingmo",
-      name: "Sweet Tingmo & Honey",
-      category: "food",
-      price: 60,
-      serving: "2 rolls",
-      image: "images/tingmo.webp",
-      alt: "Two swirled steamed Tibetan Tingmo bread rolls drizzled with butter and honey",
-      badges: [{ label: "Veg", cls: "badge-veg" }],
-      description: "Cloud-soft swirled steamed bread brushed with melted butter and mountain wildflower honey.",
-      details: "Soft wheat dough, butter glaze, sweet honey drizzle.",
-      stallNote: "Warm & fluffy"
-    },
-    {
-      id: "po-cha",
-      name: "Po Cha (Butter Tea)",
+      id: "hot-chocolate",
+      name: "Hot Chocolate",
       category: "drinks",
       price: 50,
       serving: "1 cup",
-      image: "images/pocha.webp",
-      alt: "Traditional Tibetan butter tea in a painted porcelain cup with soft steam",
-      badges: [{ label: "Drink", cls: "badge-drink" }],
-      description: "Traditional warm, gently salty black tea whisked smooth with butter and milk — cozy mountain hospitality.",
-      details: "Black tea, pinch of salt, unsalted butter, milk.",
-      stallNote: "Classic Tibetan cup"
-    },
-    {
-      id: "ginger-tea",
-      name: "Himalayan Ginger-Lemon Tea",
-      category: "drinks",
-      price: 40,
-      serving: "1 cup",
-      image: "images/gingertea.webp",
-      alt: "Clear glass of bright golden ginger-lemon tea with fresh lemon slice",
+      image: "images/hotchoc.webp",
+      alt: "Warm ceramic mug of rich hot chocolate topped with creamy foam and cinnamon",
       badges: [{ label: "Drink", cls: "badge-drink" }, { label: "Veg", cls: "badge-veg" }],
-      description: "Zesty honey-sweetened herbal infusion with freshly crushed ginger root and bright lemon.",
-      details: "Hot water, crushed ginger, fresh lemon juice, honey.",
-      stallNote: "Refreshing & warm"
+      description: "Warm, cozy cup of rich chocolatey goodness topped with soft creamy foam.",
+      details: "Smooth melted cocoa blended with warm milk.",
+      stallNote: "Served piping hot"
     },
     {
-      id: "prayer-flags",
-      name: "Mini Lungta Prayer Flags",
-      category: "crafts",
-      price: 120,
-      serving: "5-flag strand",
-      image: "images/flags.webp",
-      alt: "Mini strand of five colorful blue, white, red, green, and yellow cotton prayer flags",
-      badges: [{ label: "Craft", cls: "badge-craft" }],
-      description: "Five colorful cotton flags printed with traditional geometric borders to hang by a window or desk.",
-      details: "Soft cotton squares on braided twine, approx. 60 cm long.",
-      stallNote: "Take-home souvenir"
+      id: "pahadi-maggi",
+      name: "Pahadi Maggi",
+      category: "food",
+      price: 50,
+      serving: "1 plate",
+      image: "images/pahadimaggi.webp",
+      alt: "Steaming bowl of Pahadi Maggi noodles topped with peas, tomato, and fresh herbs",
+      badges: [{ label: "Veg", cls: "badge-veg" }, { label: "Hot", cls: "badge-spicy" }],
+      description: "Hot, comforting mountain-style Pahadi Maggi cooked fresh with veggies and tasty spices.",
+      details: "Classic hot noodles tossed with mountain-style masala and veggies.",
+      stallNote: "Cooked fresh • Stall #4"
     },
     {
-      id: "turquoise-bracelet",
-      name: "Beaded Turquoise Bracelet",
-      category: "crafts",
-      price: 150,
-      serving: "1 piece",
-      image: "images/bracelet.webp",
-      alt: "Braided red cord bracelet strung with turquoise-colored beads and tiny brass accents",
-      badges: [{ label: "Craft", cls: "badge-craft" }],
-      description: "Adjustable braided red-cord bracelet finished with smooth turquoise-style beads and antique brass spacers.",
-      details: "Hand-knotted cotton cord, turquoise-style beads, brass accents.",
-      stallNote: "Adjustable fit"
+      id: "wai-wai-chaat",
+      name: "Wai Wai Chaat",
+      category: "food",
+      price: 50,
+      serving: "1 bowl",
+      image: "images/waiwaichaat.webp",
+      alt: "Crunchy spicy Wai Wai chaat bowl with tomatoes, onions, peanuts, cilantro, and lemon wedge",
+      badges: [{ label: "Veg", cls: "badge-veg" }, { label: "Tangy", cls: "badge-spicy" }],
+      description: "Crunchy, zesty crushed Wai Wai noodles tossed with fresh toppings and a squeeze of tangy lemon.",
+      details: "Crunchy Wai Wai noodles, onion, tomato, spices, fresh lemon.",
+      stallNote: "Mixed fresh to order"
+    },
+    {
+      id: "balloons",
+      name: "Balloons with Ribbon",
+      category: "products",
+      price: 10,
+      serving: "1 balloon",
+      image: "images/balloons.webp",
+      alt: "Colorful balloons tied with curling ribbons floating against a sunny sky",
+      badges: [{ label: "Product", cls: "badge-craft" }],
+      description: "Bright, cheerful balloons tied neatly with a ribbon — ₹10 each to take home or carry around the fete!",
+      details: "Single balloon with ribbon • ₹10 each.",
+      stallNote: "Ready to take home"
     }
   ];
 
@@ -268,9 +217,9 @@
   let renderedPhotos = [];
   let prevDeckTransforms = [];
   let prevPhotoTransforms = [];
-  const prevStackTransforms = ["", ""];
-  const prevStackPhotoTransforms = ["", ""];
-  const lastStackInview = [false, false];
+  const prevStackTransforms = stackCards.map(() => "");
+  const prevStackPhotoTransforms = stackPhotos.map(() => "");
+  const lastStackInview = stackArticles.map(() => false);
   let lastDashOffset = "";
   let lastKnotDeg = "";
   let lastHeroState = "";
@@ -282,7 +231,13 @@
     return "₹" + Number(amount).toLocaleString("en-IN");
   }
 
-  const HOT_IDS = new Set(["veg-momos", "paneer-kothey", "thukpa", "tingmo", "po-cha", "ginger-tea"]);
+  function formatProductPrice(product) {
+    if (product.priceLabel) return product.priceLabel;
+    if (product.price === null || product.price === undefined) return "Ask at stall";
+    return formatRupees(product.price);
+  }
+
+  const HOT_IDS = new Set(["momos", "hot-chocolate", "pahadi-maggi"]);
 
   function padTwo(n) {
     return n < 10 ? "0" + n : String(n);
@@ -330,7 +285,7 @@
         : "";
 
       shell.innerHTML = `
-        <button type="button" class="bezel-core menu-deck-card" data-open-id="${product.id}" aria-label="${product.name}, ${formatRupees(product.price)}. Card ${idx + 1} of ${total}. Tap for details.">
+        <button type="button" class="bezel-core menu-deck-card" data-open-id="${product.id}" aria-label="${product.name}, ${formatProductPrice(product)}. Card ${idx + 1} of ${total}. Tap for details.">
           <div class="deck-media">
             <picture>
               ${product.image.endsWith(".webp") ? `<source media="(max-width: 819px)" srcset="${product.image.replace(".webp", "-480.webp")}">` : ""}
@@ -345,7 +300,7 @@
                 class="deck-photo"
               >
             </picture>
-            <span class="prize-pill ${pillTone}">${formatRupees(product.price)}</span>
+            <span class="prize-pill ${pillTone}">${formatProductPrice(product)}</span>
             <span class="deck-num-pill" aria-hidden="true">${padTwo(idx + 1)} / ${padTwo(total)}</span>
             ${steamHtml}
           </div>
@@ -355,7 +310,7 @@
             <p class="product-desc">${product.description}</p>
             <div class="product-footer">
               <div class="price-wrap">
-                <span class="price">${formatRupees(product.price)}</span>
+                <span class="price">${formatProductPrice(product)}</span>
                 <span class="serving">${product.serving}</span>
               </div>
               <span class="deck-tap-hint">
@@ -586,22 +541,28 @@
       }
     }
 
-    // 5. Sticky stacked challenge posters (culled + dirty-checked)
+    // 5. Sticky stacked activity posters (supports any number of cards!)
     if (stackTops) {
-      const overlap = Math.min(1, Math.max(0, (vh * 0.85 - stackTops[1]) / (vh * 0.65)));
-      const backScale = 1 - overlap * 0.055;
-      const backShift = -overlap * 8;
-      const backTilt = -overlap * 1.15;
-      const frontTilt = (1 - overlap) * 1.15;
-      const s0Tf = `translate3d(0, ${backShift.toFixed(1)}px, 0) scale(${backScale.toFixed(3)}) rotate(${backTilt.toFixed(2)}deg)`;
-      const s1Tf = `rotate(${frontTilt.toFixed(2)}deg)`;
-      if (s0Tf !== prevStackTransforms[0]) {
-        prevStackTransforms[0] = s0Tf;
-        stackCards[0].style.transform = s0Tf;
+      const sCount = stackTops.length;
+      const sOverlap = new Array(sCount).fill(0);
+      for (let i = 1; i < sCount; i++) {
+        sOverlap[i] = Math.min(1, Math.max(0, (vh * 0.85 - stackTops[i]) / (vh * 0.65)));
       }
-      if (s1Tf !== prevStackTransforms[1]) {
-        prevStackTransforms[1] = s1Tf;
-        stackCards[1].style.transform = s1Tf;
+      for (let i = 0; i < sCount; i++) {
+        let depth = 0;
+        for (let j = i + 1; j < Math.min(sCount, i + 4); j++) {
+          depth += sOverlap[j];
+        }
+        const cappedDepth = Math.min(depth, 2.5);
+        const scale = 1 - cappedDepth * 0.045;
+        const shiftY = -cappedDepth * 8;
+        const arriveTilt = i >= 1 ? (1 - sOverlap[i]) * (i % 2 === 0 ? -1.1 : 1.1) : 0;
+        const backTilt = cappedDepth > 0.05 ? (i % 2 === 0 ? -0.9 : 0.9) * Math.min(1, cappedDepth) : 0;
+        const tf = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${(arriveTilt + backTilt).toFixed(2)}deg)`;
+        if (tf !== prevStackTransforms[i]) {
+          prevStackTransforms[i] = tf;
+          stackCards[i].style.transform = tf;
+        }
       }
 
       for (let idx = 0; idx < stackArticles.length; idx++) {
@@ -834,7 +795,7 @@
       <h2 id="sheetTitle" class="sheet-title qv-stagger" style="--qv-i:2">${prod.name}</h2>
       <p class="sheet-sub qv-stagger" style="--qv-i:3">${prod.description}</p>
       <div class="qv-meta qv-stagger" style="--qv-i:4">
-        <div><strong>Price &amp; Size</strong>${formatRupees(prod.price)} • ${prod.serving}</div>
+        <div><strong>Price &amp; Size</strong>${formatProductPrice(prod)} • ${prod.serving}</div>
         <div><strong>Availability</strong>${prod.stallNote}</div>
         <div style="grid-column: span 2"><strong>Ingredients / Materials</strong>${prod.details}</div>
       </div>
@@ -884,7 +845,7 @@
   // ------------------------------------------------------------------------
   // Ask Stall #4 AI Chat Sheet (Cloudflare AI -> Gemini fallback)
   // ------------------------------------------------------------------------
-  const CHAT_WELCOME = "Hi! Ask me about our 10 veg items, prices, ₹100 live games, or fun Tibet facts.";
+  const CHAT_WELCOME = "Hi! Ask me about our food, drinks, balloons, hair strings, dice game, tattoos, photo booth, or fun Tibet facts.";
 
   function appendChatBubble(text, who, isTyping = false) {
     if (!chatMessagesEl) return null;

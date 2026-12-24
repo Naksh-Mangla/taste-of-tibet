@@ -1378,8 +1378,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 .stack-slot {
   position: sticky;
-  top: calc(76px + (var(--stack-i, 0) * 18px));
-  margin-bottom: 116px;
+  top: calc(76px + (var(--stack-i, 0) * 14px));
+  margin-bottom: 84px;
+  z-index: calc(1 + var(--stack-i, 0));
 }
 .stack-slot:last-child {
   margin-bottom: 0;
@@ -1387,8 +1388,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 @media (min-width: 768px) {
   .stack-slot {
-    top: calc(92px + (var(--stack-i, 0) * 28px));
-    margin-bottom: 96px;
+    top: calc(90px + (var(--stack-i, 0) * 18px));
+    margin-bottom: 76px;
   }
 }
 
